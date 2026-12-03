@@ -77,13 +77,13 @@ run:
 	$(call run_docker, "python scripts/banner.py && exec bash")
 
 interactive:
-	$(call run_docker, "python scripts/banner.py && python scripts/inference_interactive.py --interactive --terminal-viz", _interactive, 1)
+	$(call run_docker, "python scripts/banner.py && python scripts/inference_interactive.py --interactive --terminal-viz", _interactive)
 
 interactive-64:
-	$(call run_docker, "python scripts/banner.py && python scripts/inference_interactive.py --interactive --terminal-viz --checkpoint checkpoints/sota_nuscenes_64tokens/best_model --spatial-shape 8 8 --num-tokens 64", _interactive, 1)
+	$(call run_docker, "python scripts/banner.py && python scripts/inference_interactive.py --interactive --terminal-viz --checkpoint checkpoints/sota_nuscenes_64tokens/best_model --spatial-shape 8 8 --num-tokens 64", _interactive)
 
 demo:
-	$(call run_docker, "python scripts/banner.py && python scripts/inference_interactive.py --random --terminal-viz", _demo, 1)
+	$(call run_docker, "python scripts/banner.py && python scripts/inference_interactive.py --random --terminal-viz", _demo)
 
 verify:
 	$(call run_docker, "python scripts/verify_docker_environment.py")
