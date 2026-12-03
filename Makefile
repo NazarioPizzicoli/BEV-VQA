@@ -13,6 +13,8 @@ GID            := $(shell id -g)
 DATA_PATH      ?= /mnt/data/$(USER_NAME)
 # Checkpoints live on the fast internal disk too (not in /home); sync them to the NFS when done.
 CKPT_PATH      ?= /mnt/data/$(USER_NAME)/checkpoints
+# HuggingFace models (Qwen 3B ~6 GB, 7B ~15 GB): /mnt/data, not / (guideline: no large data on / or /home).
+HF_CACHE       ?= /mnt/data/$(USER_NAME)/hf_cache
 GPU_ID         ?= 0
 
 CONTAINER_SUFFIX ?=
@@ -36,7 +38,7 @@ define run_docker
 		-v $(CURDIR):/home/$(USER_NAME)/workspace \
 		-v $(DATA_PATH):/home/$(USER_NAME)/data \
 		-v $(CKPT_PATH):/home/$(USER_NAME)/workspace/checkpoints \
-		-v /home/$(USER_NAME)/.cache:/home/$(USER_NAME)/.cache \
+		-v $(HF_CACHE):/home/$(USER_NAME)/.cache/huggingface \
 		-e WANDB_API_KEY=$(WANDB_API_KEY) \
 		-e HF_TOKEN=$(HF_TOKEN) \
 		-e NCCL_P2P_DISABLE=1 \
