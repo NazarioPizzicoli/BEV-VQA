@@ -22,8 +22,13 @@ def get_default_paths() -> Dict[str, str]:
     )
     return {
         "bev_dir": bev_dir,
-        "nuscenes_qa_train": f"{datasets_dir}/nuscenes_qa_train.json",
-        "nuscenes_qa_val": f"{datasets_dir}/nuscenes_qa_val.json",
+        # Official NuScenes-QA v1.0 release (376,604 train / 83,337 val questions).
+        "nuscenes_qa_train": f"{datasets_dir}/nuscenes_qa_official_train.json",
+        "nuscenes_qa_val": f"{datasets_dir}/nuscenes_qa_official_val.json",
+        # Scene-level held-out split of train, for model selection (scripts/make_scene_split.py).
+        "nuscenes_qa_train_sub": f"{datasets_dir}/nuscenes_qa_official_train_sub.json",
+        "nuscenes_qa_heldout": f"{datasets_dir}/nuscenes_qa_official_heldout.json",
+        "spatial_scenes": f"{datasets_dir}/spatial_scenes_v1.0-trainval.json",
         "drivelm_train": f"{datasets_dir}/drivelm_train.json",
         "drivelm_val": f"{datasets_dir}/drivelm_val.json",
         "omnidrive_train": f"{datasets_dir}/omnidrive_descriptions_train.json",

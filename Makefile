@@ -11,6 +11,8 @@ HF_TOKEN       := $(shell echo $$HF_TOKEN)
 UID            := $(shell id -u)
 GID            := $(shell id -g)
 DATA_PATH      ?= /mnt/data/$(USER_NAME)
+# Checkpoints live on the fast internal disk too (not in /home); sync them to the NFS when done.
+CKPT_PATH      ?= /mnt/data/$(USER_NAME)/checkpoints
 GPU_ID         ?= 0
 
 CONTAINER_SUFFIX ?=
@@ -33,6 +35,7 @@ define run_docker
 		-u $(USER_NAME) \
 		-v $(CURDIR):/home/$(USER_NAME)/workspace \
 		-v $(DATA_PATH):/home/$(USER_NAME)/data \
+		-v $(CKPT_PATH):/home/$(USER_NAME)/workspace/checkpoints \
 		-v /home/$(USER_NAME)/.cache:/home/$(USER_NAME)/.cache \
 		-e WANDB_API_KEY=$(WANDB_API_KEY) \
 		-e HF_TOKEN=$(HF_TOKEN) \
