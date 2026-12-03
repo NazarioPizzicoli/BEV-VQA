@@ -188,9 +188,10 @@ def evaluate_val_drivelm(
 
 def parse_args():
     parser = argparse.ArgumentParser(description="SOTA DriveLM Dedicated Training v2")
-    default_train = os.environ.get("DRIVELM_TRAIN_JSON", "/media/nazario.pizzicoli/Datos/vqa_datasets/unified/drivelm_train.json")
-    default_val = os.environ.get("DRIVELM_VAL_JSON", "/media/nazario.pizzicoli/Datos/vqa_datasets/unified/drivelm_val.json")
-    default_bev = os.environ.get("BEV_FEATURES_DIR", "/media/nazario.pizzicoli/Datos/dataset/bev_features")
+    paths = get_default_paths()
+    default_train = os.environ.get("DRIVELM_TRAIN_JSON", paths.get("drivelm_train", ""))
+    default_val = os.environ.get("DRIVELM_VAL_JSON", paths.get("drivelm_val", ""))
+    default_bev = os.environ.get("BEV_VQA_BEV_DIR", paths.get("bev_dir", ""))
 
     parser.add_argument("--train-json", type=str, default=default_train)
     parser.add_argument("--val-json", type=str, default=default_val)

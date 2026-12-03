@@ -3,26 +3,30 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: bev-vlm:latest
+      args:
+        USER: ${USER:-nazario.pizzicoli}
+        USER_ID: ${UID:-10009}
+        USER_GID: ${GID:-10002}
+    image: bev_vlm:v1
     container_name: bev-vlm
+    network_mode: host
+    ipc: host
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: all
+              count: 1
               capabilities: [gpu]
     environment:
       - BEV_VQA_BEV_DIR=${BEV_VQA_BEV_DIR:-/data/dataset/bev_features}
       - BEV_VQA_DATASETS_DIR=${BEV_VQA_DATASETS_DIR:-/data/vqa_datasets/unified}
+      - NCCL_P2P_DISABLE=1
       - PYTHONUNBUFFERED=1
     volumes:
-      - .:/app
-      - ${HOST_DATA_DIR:-/media/nazario.pizzicoli/Datos}:/data:ro
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./checkpoints:/app/checkpoints
-      - ./outputs:/app/outputs
-    ipc: host
+      - .:/home/${USER:-nazario.pizzicoli}/workspace
+      - ${HOST_DATA_DIR:-/mnt/data/nazario.pizzicoli}:/data
+      - ~/.cache:/home/${USER:-nazario.pizzicoli}/.cache
     stdin_open: true
     tty: true
     command: bash
@@ -31,26 +35,30 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: bev-vlm:latest
+      args:
+        USER: ${USER:-nazario.pizzicoli}
+        USER_ID: ${UID:-10009}
+        USER_GID: ${GID:-10002}
+    image: bev_vlm:v1
     container_name: bev-vlm-interactive
+    network_mode: host
+    ipc: host
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: all
+              count: 1
               capabilities: [gpu]
     environment:
       - BEV_VQA_BEV_DIR=${BEV_VQA_BEV_DIR:-/data/dataset/bev_features}
       - BEV_VQA_DATASETS_DIR=${BEV_VQA_DATASETS_DIR:-/data/vqa_datasets/unified}
+      - NCCL_P2P_DISABLE=1
       - PYTHONUNBUFFERED=1
     volumes:
-      - .:/app
-      - ${HOST_DATA_DIR:-/media/nazario.pizzicoli/Datos}:/data:ro
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./checkpoints:/app/checkpoints
-      - ./outputs:/app/outputs
-    ipc: host
+      - .:/home/${USER:-nazario.pizzicoli}/workspace
+      - ${HOST_DATA_DIR:-/mnt/data/nazario.pizzicoli}:/data
+      - ~/.cache:/home/${USER:-nazario.pizzicoli}/.cache
     stdin_open: true
     tty: true
     command: python scripts/inference_interactive.py --random --terminal-viz
@@ -59,84 +67,31 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: bev-vlm:latest
+      args:
+        USER: ${USER:-nazario.pizzicoli}
+        USER_ID: ${UID:-10009}
+        USER_GID: ${GID:-10002}
+    image: bev_vlm:v1
     container_name: bev-vlm-eval-drivelm
+    network_mode: host
+    ipc: host
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: all
+              count: 1
               capabilities: [gpu]
     environment:
       - BEV_VQA_BEV_DIR=${BEV_VQA_BEV_DIR:-/data/dataset/bev_features}
       - BEV_VQA_DATASETS_DIR=${BEV_VQA_DATASETS_DIR:-/data/vqa_datasets/unified}
+      - NCCL_P2P_DISABLE=1
       - PYTHONUNBUFFERED=1
     volumes:
-      - .:/app
-      - ${HOST_DATA_DIR:-/media/nazario.pizzicoli/Datos}:/data:ro
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./checkpoints:/app/checkpoints
-      - ./outputs:/app/outputs
-    ipc: host
+      - .:/home/${USER:-nazario.pizzicoli}/workspace
+      - ${HOST_DATA_DIR:-/mnt/data/nazario.pizzicoli}:/data
+      - ~/.cache:/home/${USER:-nazario.pizzicoli}/.cache
     command: >
       python scripts/evaluate_drivelm_nlg.py
       --checkpoint checkpoints/ablation_pos_embed/2d_polar_metric/drivelm/best_model
       --num-samples 100
-      --llm-judge
-      --judge-samples 100
-
-  eval-nuscenes:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: bev-vlm:latest
-    container_name: bev-vlm-eval-nuscenes
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    environment:
-      - BEV_VQA_BEV_DIR=${BEV_VQA_BEV_DIR:-/data/dataset/bev_features}
-      - BEV_VQA_DATASETS_DIR=${BEV_VQA_DATASETS_DIR:-/data/vqa_datasets/unified}
-      - PYTHONUNBUFFERED=1
-    volumes:
-      - .:/app
-      - ${HOST_DATA_DIR:-/media/nazario.pizzicoli/Datos}:/data:ro
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./checkpoints:/app/checkpoints
-      - ./outputs:/app/outputs
-    ipc: host
-    command: >
-      python scripts/evaluate_nuscenes_qa.py
-      --checkpoint checkpoints/ablation_pos_embed/2d_polar_metric/nuscenes_qa/best_model
-      --balanced-samples-per-cat 20
-
-  test:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: bev-vlm:latest
-    container_name: bev-vlm-test
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    environment:
-      - BEV_VQA_BEV_DIR=${BEV_VQA_BEV_DIR:-/data/dataset/bev_features}
-      - BEV_VQA_DATASETS_DIR=${BEV_VQA_DATASETS_DIR:-/data/vqa_datasets/unified}
-      - PYTHONUNBUFFERED=1
-    volumes:
-      - .:/app
-      - ${HOST_DATA_DIR:-/media/nazario.pizzicoli/Datos}:/data:ro
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./checkpoints:/app/checkpoints
-      - ./outputs:/app/outputs
-    ipc: host
-    command: pytest tests/

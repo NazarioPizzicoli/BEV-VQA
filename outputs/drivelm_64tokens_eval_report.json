@@ -1,0 +1,1533 @@
+{
+  "checkpoint": "checkpoints/sota_drivelm_64tokens/best_model",
+  "num_evaluated": 200,
+  "overall_metrics": {
+    "bleu_1": 72.03,
+    "bleu_2": 68.54,
+    "bleu_3": 65.59,
+    "bleu_4": 62.69,
+    "rouge_l": 76.61,
+    "cider": 3.922,
+    "meteor": 62.11,
+    "BLEU-1": 72.03,
+    "BLEU-2": 68.54,
+    "BLEU-3": 65.59,
+    "BLEU-4": 62.69,
+    "ROUGE-L": 76.61,
+    "CIDEr": 3.922,
+    "METEOR": 62.11
+  },
+  "category_metrics": {
+    "perception": {
+      "bleu_1": 66.93,
+      "bleu_2": 61.96,
+      "bleu_3": 57.26,
+      "bleu_4": 52.77,
+      "rouge_l": 73.95,
+      "cider": 3.42,
+      "meteor": 57.06,
+      "BLEU-1": 66.93,
+      "BLEU-2": 61.96,
+      "BLEU-3": 57.26,
+      "BLEU-4": 52.77,
+      "ROUGE-L": 73.95,
+      "CIDEr": 3.42,
+      "METEOR": 57.06
+    },
+    "prediction": {
+      "bleu_1": 68.31,
+      "bleu_2": 64.5,
+      "bleu_3": 61.11,
+      "bleu_4": 56.55,
+      "rouge_l": 74.65,
+      "cider": 3.09,
+      "meteor": 49.87,
+      "BLEU-1": 68.31,
+      "BLEU-2": 64.5,
+      "BLEU-3": 61.11,
+      "BLEU-4": 56.55,
+      "ROUGE-L": 74.65,
+      "CIDEr": 3.09,
+      "METEOR": 49.87
+    },
+    "planning": {
+      "bleu_1": 57.32,
+      "bleu_2": 52.28,
+      "bleu_3": 49.19,
+      "bleu_4": 47.1,
+      "rouge_l": 68.4,
+      "cider": 2.7,
+      "meteor": 50.28,
+      "BLEU-1": 57.32,
+      "BLEU-2": 52.28,
+      "BLEU-3": 49.19,
+      "BLEU-4": 47.1,
+      "ROUGE-L": 68.4,
+      "CIDEr": 2.7,
+      "METEOR": 50.28
+    },
+    "behavior": {
+      "bleu_1": 84.71,
+      "bleu_2": 82.47,
+      "bleu_3": 80.38,
+      "bleu_4": 78.1,
+      "rouge_l": 89.45,
+      "cider": 3.447,
+      "meteor": 91.22,
+      "BLEU-1": 84.71,
+      "BLEU-2": 82.47,
+      "BLEU-3": 80.38,
+      "BLEU-4": 78.1,
+      "ROUGE-L": 89.45,
+      "CIDEr": 3.447,
+      "METEOR": 91.22
+    }
+  },
+  "sample_previews": [
+    {
+      "sample_token": "91a55c090344454d86067eae9cf9ca4e",
+      "category": "planning",
+      "question": "Is <c3,CAM_FRONT,881.7,580.8> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "c5706fdc52ec4879a148e2cdd4c9b180",
+      "category": "prediction",
+      "question": "Is <c1,CAM_BACK,885.8,510.0> a traffic sign or a road barrier?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "b15005c22b7f44c39336edaf751ae5f0",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c3,CAM_FRONT_LEFT,995.8,640.0>? Why take this action and what's the probability?",
+      "ground_truth": "Action is to remain stationary, reason being that a person is in front of the car with a high probability.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "9bf5bb3ce72f462a9269dce96f28e424",
+      "category": "perception",
+      "question": "Are there parked cars to the front of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "0e950d121d5a463ea0bbbc553e466d67",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "68115096691c4a36ac9fa3ea44dfdd7b",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    }
+  ],
+  "predictions": [
+    {
+      "sample_token": "91a55c090344454d86067eae9cf9ca4e",
+      "category": "planning",
+      "question": "Is <c3,CAM_FRONT,881.7,580.8> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "c5706fdc52ec4879a148e2cdd4c9b180",
+      "category": "prediction",
+      "question": "Is <c1,CAM_BACK,885.8,510.0> a traffic sign or a road barrier?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "b15005c22b7f44c39336edaf751ae5f0",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c3,CAM_FRONT_LEFT,995.8,640.0>? Why take this action and what's the probability?",
+      "ground_truth": "Action is to remain stationary, reason being that a person is in front of the car with a high probability.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "9bf5bb3ce72f462a9269dce96f28e424",
+      "category": "perception",
+      "question": "Are there parked cars to the front of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "0e950d121d5a463ea0bbbc553e466d67",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "68115096691c4a36ac9fa3ea44dfdd7b",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "40896e93312649f6a858080df01ff723",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving very fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "3bef4724849847ce938f6658eb56ce20",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c3,CAM_FRONT,1488.3,574.2> after the ego vehicle goes straight and keeps the same speed?",
+      "ground_truth": "Low.",
+      "predicted": "Low."
+    },
+    {
+      "sample_token": "f5cf6738a94f43ccb1ceb431cd6c1203",
+      "category": "perception",
+      "question": "What is the moving status of object <c5,CAM_BACK,876.7,480.0>?",
+      "ground_truth": "Going ahead.",
+      "predicted": "Going ahead."
+    },
+    {
+      "sample_token": "1fe1d4ffcb2446fb9e6a626143faaa2f",
+      "category": "perception",
+      "question": "What is the observed status of object <c2,CAM_BACK_LEFT,801.9,456.1>?",
+      "ground_truth": "Stationary.",
+      "predicted": "Moving."
+    },
+    {
+      "sample_token": "ce00bf4f545a4741b9213ced01eac1c1",
+      "category": "perception",
+      "question": "Are there moving pedestrians to the front right of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "03635bc0b8154a5790ee994192ba9017",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "5906bd1823c84237aa5dd341b8127f5c",
+      "category": "prediction",
+      "question": "Will <c4,CAM_FRONT,710.8,588.3> change its motion state based on <c5,CAM_BACK,835.0,573.3>?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "77322166d9924b45b1531dfeaf193683",
+      "category": "prediction",
+      "question": "Except for the ego vehicle, what object would consider <c1,CAM_FRONT_RIGHT,750.8,524.2> to be most relevant to its decision?",
+      "ground_truth": "None.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "3bd38b7c268f40629b6d4aef1a6c7b8d",
+      "category": "perception",
+      "question": "Please describe the current scene.",
+      "ground_truth": "There is one moving car in front of the ego car, one moving car behind the ego car, and one barrier behind the ego car.",
+      "predicted": "There is one moving car in front of the ego car, one moving car behind the ego car, many parked cars in front of the ego car, two parked cars to the back right of the ego car, one parked car behind the ego car, one parked truck in front of the ego car, and one moving pedestrian in front of the ego car."
+    },
+    {
+      "sample_token": "a49262c15fd440b49a239dc7f8c2e0c9",
+      "category": "perception",
+      "question": "Are there moving cars to the back of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "10ad8fae7fb145aaa9e8fc0e7918e20a",
+      "category": "prediction",
+      "question": "What is the future state of <c2,CAM_BACK,807.5,548.3>?",
+      "ground_truth": "Keep going straight.",
+      "predicted": "Keep going straight."
+    },
+    {
+      "sample_token": "3bef4724849847ce938f6658eb56ce20",
+      "category": "prediction",
+      "question": "Is <c1,CAM_BACK,934.2,552.5> a traffic sign or a road barrier?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "c3fe336c6d9d44d98d9feba35de9cd9e",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c1,CAM_BACK,1175.5,594.1> after the ego vehicle steps on the brakes?",
+      "ground_truth": "Low.",
+      "predicted": "Low."
+    },
+    {
+      "sample_token": "ec063448d4c045b0b71cfed7acd277cc",
+      "category": "prediction",
+      "question": "Is <c2,CAM_FRONT,370.0,473.3> a traffic sign or a road barrier?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "f5cf6738a94f43ccb1ceb431cd6c1203",
+      "category": "prediction",
+      "question": "Is <c6,CAM_FRONT,859.8,437.3> a traffic sign or a road barrier?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "de51db30165749aeb93fdbf1f1f7e79d",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving very fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "7c7637690d8247a3b1f079420a33655d",
+      "category": "perception",
+      "question": "What is the observed status of object <c2,CAM_FRONT,706.7,557.5>?",
+      "ground_truth": "Moving.",
+      "predicted": "Moving."
+    },
+    {
+      "sample_token": "2c5ddecd3e2048598d9e8259e9765874",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving very fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "825d52c255ca46fc9ae7a7fc43d44816",
+      "category": "planning",
+      "question": "What is the traffic signal that the ego vehicle should pay attention to?",
+      "ground_truth": "Red light.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "4246e57f018745c9b2bc68feb3d71b58",
+      "category": "perception",
+      "question": "Are there barriers to the back right of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "95ada028da894e2db9f4020757d2c31e",
+      "category": "prediction",
+      "question": "What object would consider <c1,CAM_BACK,1240.0,540.8> to be most relevant to its decision?",
+      "ground_truth": "None.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "4711bcd34644420da8bc77163431888e",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is slightly steering to the left. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "cf0c7a6863194d5fa232ad6eb33a2735",
+      "category": "planning",
+      "question": "Is the traffic light ahead red?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "3bae34beb13648d6822fd39c94da2749",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is steering to the left. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving slowly."
+    },
+    {
+      "sample_token": "37938fd79ce148c19b56c77d3a50b994",
+      "category": "prediction",
+      "question": "What object would consider <c2,CAM_FRONT_LEFT,672.4,614.8> to be most relevant to its decision?",
+      "ground_truth": "The ego vehicle.",
+      "predicted": "The ego vehicle."
+    },
+    {
+      "sample_token": "49d2a344c3ab44c79669f9b41b740c60",
+      "category": "prediction",
+      "question": "What is the future state of <c4,CAM_BACK_RIGHT,595.8,675.8>?",
+      "ground_truth": "Keep going straight.",
+      "predicted": "Stationary."
+    },
+    {
+      "sample_token": "b410f2e1bc574b7a80c08b3c3e208e45",
+      "category": "prediction",
+      "question": "Except for the ego vehicle, what object would consider <c1,CAM_FRONT,1203.3,540.0> to be most relevant to its decision?",
+      "ground_truth": "None.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "a69526ee7ca04b4cab7bef701439ee37",
+      "category": "prediction",
+      "question": "Would <c3,CAM_FRONT,1212.5,513.3> take <c1,CAM_FRONT,624.7,536.8> into account?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "339df3b19d8d4127b2a96b6480f672a8",
+      "category": "prediction",
+      "question": "Would <c3,CAM_FRONT_LEFT,403.3,468.3> take <c2,CAM_FRONT_LEFT,1395.0,166.7> into account?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "b6e06344dbc74719a9a793cb71cdb6d0",
+      "category": "prediction",
+      "question": "Would <c1,CAM_BACK,896.7,530.0> be in the moving direction of the ego vehicle?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "77322166d9924b45b1531dfeaf193683",
+      "category": "prediction",
+      "question": "Will <c3,CAM_FRONT_LEFT,468.3,622.5> be in the moving direction of <c1,CAM_FRONT_RIGHT,750.8,524.2>?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "dc44c753aef745379cb133a7985fd250",
+      "category": "perception",
+      "question": "What are objects to the back left of the ego car?",
+      "ground_truth": "There are many trailers to the back left of the ego car.",
+      "predicted": "There are many cars and one truck to the back left of the ego car."
+    },
+    {
+      "sample_token": "379da2cf3d6a4956b174ca95148bddd9",
+      "category": "perception",
+      "question": "Are there parked cars to the front left of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "4a2513b2cb49424685cc4f0a4e801315",
+      "category": "perception",
+      "question": "What is the visual description of <c1,CAM_BACK,596.7,520.0>?",
+      "ground_truth": "White truck.",
+      "predicted": "Black car."
+    },
+    {
+      "sample_token": "2edf9b9f7ce742828ff3fc979c11f4bc",
+      "category": "prediction",
+      "question": "Based on the observations of <c3,CAM_BACK,483.3,516.7>, what are possible actions to be taken by <c1,CAM_BACK,883.3,553.3>? What is the reason?",
+      "ground_truth": "The action is to keep going at the same speed, and the reason is to maintain a safe distance.",
+      "predicted": "The action is to keep going at the same speed; the reason is that there is no safety issue."
+    },
+    {
+      "sample_token": "821d9fe116384ad694de1cc6aeaada92",
+      "category": "perception",
+      "question": "What are the important objects in the current scene? Those objects will be considered for the future reasoning and driving decision.",
+      "ground_truth": "There is a red car to the back of the ego vehicle, a gray sedan to the back right of the ego vehicle, and a black SUV to the front left of the ego vehicle. The IDs of these objects are <c1,CAM_BACK,1080.0,515.8>, <c2,CAM_BACK_RIGHT,927.5,501.7>, and <c3,CAM_FRONT_LEFT,1193.3,608.3>.",
+      "predicted": "There is a black car to the back of the ego vehicle, a white sedan to the front of the ego vehicle, and a white truck to the front of the ego vehicle. The IDs of these objects are <c1,CAM_BACK,835.0,524.2>, <c2,CAM_FRONT,1076.7,519.2>, and <c3,CAM_FRONT,1035.0,"
+    },
+    {
+      "sample_token": "4c4556946f884a32a94f5507a45e9eef",
+      "category": "prediction",
+      "question": "Will <c5,CAM_FRONT_RIGHT,469.2,464.2> be in the moving direction of <c2,CAM_FRONT,808.3,470.0>?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "d4b3cf822022481a86e923f9a8d80642",
+      "category": "prediction",
+      "question": "What object would consider <c4,CAM_FRONT_RIGHT,77.5,587.5> to be most relevant to its decision?",
+      "ground_truth": "The ego vehicle.",
+      "predicted": "The ego vehicle."
+    },
+    {
+      "sample_token": "b1a40419ce4d49bc9106aa97e07d9e42",
+      "category": "planning",
+      "question": "What actions taken by the ego vehicle can lead to a collision with <c3,CAM_BACK,824.2,569.2>?",
+      "ground_truth": "Brake suddenly.",
+      "predicted": "Back up."
+    },
+    {
+      "sample_token": "3c018214aed0490ebee671429176139c",
+      "category": "prediction",
+      "question": "What is the future state of <c4,CAM_FRONT_LEFT,1468.7,535.8>?",
+      "ground_truth": "Turn right.",
+      "predicted": "Stationary."
+    },
+    {
+      "sample_token": "a250ff59a7f6454caacf61c4b9e48e17",
+      "category": "prediction",
+      "question": "What is the future state of <c3,CAM_FRONT,794.9,525.0>?",
+      "ground_truth": "Keep going straight.",
+      "predicted": "Keep going straight."
+    },
+    {
+      "sample_token": "d76ad6cba4294b418aca84015b896675",
+      "category": "planning",
+      "question": "In this scenario, what are dangerous actions to take for the ego vehicle?",
+      "ground_truth": "Turning left, accelerating and going ahead, braking suddenly, and backing up are dangerous actions to take for the ego vehicle in this scenario.",
+      "predicted": "Accelerate and go ahead, brake suddenly."
+    },
+    {
+      "sample_token": "a238e225dfdb492bad1b5253d7fb1a20",
+      "category": "perception",
+      "question": "What are objects to the back right of the ego car?",
+      "ground_truth": "There are many barriers and three traffic cones to the back right of the ego car.",
+      "predicted": "There are many cars and one truck to the back right of the ego car."
+    },
+    {
+      "sample_token": "7bc9750e37864a3caeb7ea2e333f8e8b",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c3,CAM_FRONT,879.2,580.8> after the ego vehicle steps on the brakes?",
+      "ground_truth": "Low.",
+      "predicted": "Low."
+    },
+    {
+      "sample_token": "4654503971f949ffb83b0972cd207a12",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving very fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "2b099346de194a818717d7aa43b6cc01",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is slightly steering to the right. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "6a38e09fa2ba49828d0d15aa558dbb55",
+      "category": "prediction",
+      "question": "Would <c3,CAM_FRONT,1455.8,567.5> be in the moving direction of the ego vehicle?",
+      "ground_truth": "Yes.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "6e06cb03afab4d1eb30b3e0d8eb4d19e",
+      "category": "planning",
+      "question": "What actions taken by the ego vehicle can lead to a collision with <c1,CAM_BACK,1148.3,522.5>?",
+      "ground_truth": "Back up.",
+      "predicted": "Back up."
+    },
+    {
+      "sample_token": "820fd5651e324e3ba36bc9e4f05883d9",
+      "category": "prediction",
+      "question": "Will <c5,CAM_FRONT,139.2,500.0> change its motion state based on <c3,CAM_BACK_RIGHT,775.8,654.2>?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "a884b0450df24182ae16bf18d9332788",
+      "category": "prediction",
+      "question": "Except for the ego vehicle, what object would consider <c4,CAM_FRONT,850.8,455.0> to be most relevant to its decision?",
+      "ground_truth": "None.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "5dbb11e189704be68880df14d8dea156",
+      "category": "perception",
+      "question": "What is the visual description of <c5,CAM_BACK,861.7,532.5>?",
+      "ground_truth": "Small car.",
+      "predicted": "Black sedan."
+    },
+    {
+      "sample_token": "107e16415d004a3b8a56f39947475ec7",
+      "category": "perception",
+      "question": "What are objects to the back right of the ego car?",
+      "ground_truth": "There is one truck and three traffic cones to the back right of the ego car.",
+      "predicted": "There are many pedestrians to the back right of the ego car."
+    },
+    {
+      "sample_token": "b9a16617fe1446018a1b89e7e716093b",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "cbfd955556f24d8e850a3cbfb5c5acc7",
+      "category": "perception",
+      "question": "What is the relative positioning of the important objects in the current scene?",
+      "ground_truth": "<c2,CAM_FRONT,407.5,501.7> is on the back left of <c1,CAM_FRONT,645.0,535.8>.",
+      "predicted": "<c2,CAM_FRONT,1035.8,496.7> is in front of <c1,CAM_BACK,835.0,535.0>, <c3,CAM_FRONT,1035.0,495.0> is in front of <c1,CAM_BACK,835.0,535.0>, and <c3,CAM_FRONT,103"
+    },
+    {
+      "sample_token": "caa8be4d272d49719693a75c0eb68737",
+      "category": "perception",
+      "question": "What are objects to the front right of the ego car?",
+      "ground_truth": "There are many barriers to the front right of the ego car.",
+      "predicted": "There is one car to the front right of the ego car."
+    },
+    {
+      "sample_token": "2cf0145123bd4576bde86691f93fa8e0",
+      "category": "perception",
+      "question": "What is the status of the pedestrian that is to the back left of the ego car?",
+      "ground_truth": "The pedestrian to the back left of the ego car is standing.",
+      "predicted": "One pedestrian is moving."
+    },
+    {
+      "sample_token": "16087863589c4f62842c064c39cf6a17",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c3,CAM_BACK_RIGHT,369.9,636.5>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to keep going at the same speed. The reason is to avoid a collision, with a high probability.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "a49262c15fd440b49a239dc7f8c2e0c9",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c3,CAM_FRONT,1223.3,520.0>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "cc4fe0cb5e094d798902dc19ea800510",
+      "category": "planning",
+      "question": "What actions taken by the ego vehicle can lead to a collision with <c3,CAM_FRONT_LEFT,678.3,686.7>?",
+      "ground_truth": "Sharp left turn.",
+      "predicted": "Sharp left turn."
+    },
+    {
+      "sample_token": "07dc3de5af97483687c849c964b72e3f",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "a69526ee7ca04b4cab7bef701439ee37",
+      "category": "planning",
+      "question": "What is the target action of the ego vehicle?",
+      "ground_truth": "Go straight.",
+      "predicted": "Go straight."
+    },
+    {
+      "sample_token": "3f557d37d7554395b8b3dfae0be18b91",
+      "category": "prediction",
+      "question": "What object would consider <c1,CAM_BACK,822.5,544.2> to be most relevant to its decision?",
+      "ground_truth": "None.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "95ada028da894e2db9f4020757d2c31e",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is not moving.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "1bb59128f07b4512a4aa6ef0a5ad3f7d",
+      "category": "perception",
+      "question": "What are objects to the back of the ego car?",
+      "ground_truth": "There are many barriers, two traffic cones, three construction vehicles, many cars, two pedestrians, and one truck behind the ego car.",
+      "predicted": "There are many cars, one truck, and one trailer behind the ego car."
+    },
+    {
+      "sample_token": "1e3d79dae62742a0ad64c91679863358",
+      "category": "perception",
+      "question": "What is the moving status of object <c1,CAM_FRONT,1266.7,532.5>?",
+      "ground_truth": "Going ahead.",
+      "predicted": "Going ahead."
+    },
+    {
+      "sample_token": "dae6a9febc3447b0999dec350965e67a",
+      "category": "prediction",
+      "question": "Would <c2,CAM_FRONT_RIGHT,1080.8,611.7> be in the moving direction of the ego vehicle?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "88449a5cb1644a199c1c11f6ac034867",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is steering to the left. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving slowly."
+    },
+    {
+      "sample_token": "f5cf6738a94f43ccb1ceb431cd6c1203",
+      "category": "perception",
+      "question": "Are there parked cars to the back right of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "2b099346de194a818717d7aa43b6cc01",
+      "category": "prediction",
+      "question": "What object would consider <c2,CAM_BACK,285.8,627.5> to be most relevant to its decision?",
+      "ground_truth": "<c3,CAM_BACK,856.7,516.7>.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "37938fd79ce148c19b56c77d3a50b994",
+      "category": "prediction",
+      "question": "Would <c4,CAM_BACK,1059.2,545.0> be in the moving direction of the ego vehicle?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "b46322a7d3a5487d8ea2f2b9c0686dce",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving very fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "2feea14e45534b8e827eaaf82b5f5b53",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is steering to the right. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "5958130487d9493794b7f60424d4219d",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c4,CAM_BACK,818.3,530.8>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to keep going at the same speed. The reason is that there is no safety issue. The probability is high.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "38e62c1800df44c78fda59afe56cfd2d",
+      "category": "prediction",
+      "question": "What is the future state of <c2,CAM_FRONT,907.5,500.0>?",
+      "ground_truth": "Turn right.",
+      "predicted": "Stationary."
+    },
+    {
+      "sample_token": "75e82936af3341b98f6aac627e82b3ce",
+      "category": "perception",
+      "question": "What is the status of the motorcycle that is to the front right of the ego car?",
+      "ground_truth": "One motorcycle is without a rider.",
+      "predicted": "One motorcycle is without a rider."
+    },
+    {
+      "sample_token": "c5706fdc52ec4879a148e2cdd4c9b180",
+      "category": "planning",
+      "question": "Is <c4,CAM_FRONT,874.2,493.3> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "fc1250b6d3844bc9a1163246395c58d5",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is steering to the right. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "b98c9ff82be741f696bd8adc68bd5ded",
+      "category": "prediction",
+      "question": "What is the future state of <c1,CAM_BACK,720.8,488.3>?",
+      "ground_truth": "Decelerate gradually without braking.",
+      "predicted": "Keep going straight."
+    },
+    {
+      "sample_token": "68115096691c4a36ac9fa3ea44dfdd7b",
+      "category": "planning",
+      "question": "Is <c3,CAM_FRONT,688.3,504.2> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "No.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "19f69c6a06ad467989ada0bb2ecc87f3",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "02561ad1299d45f0981906daa0cffc51",
+      "category": "perception",
+      "question": "Are there parked cars to the back right of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "a241a9ac18a44e67b3db29da573840e0",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "11ba7e5bc2b840c2a8e6000a2bebba21",
+      "category": "perception",
+      "question": "What is the status of the cars that are to the front left of the ego car?",
+      "ground_truth": "Three of the cars are moving, and three are parked.",
+      "predicted": "Many cars are parked."
+    },
+    {
+      "sample_token": "2bc7f9f7883b4a998dcb85f30b3ee0cc",
+      "category": "planning",
+      "question": "What actions taken by the ego vehicle can lead to a collision with <c2,CAM_BACK,740.0,554.2>?",
+      "ground_truth": "No such action will lead to a collision.",
+      "predicted": "Back up."
+    },
+    {
+      "sample_token": "bbd5199ba215415fae929f2762f87a7c",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "456077c20b30460283077fc94c5d58ef",
+      "category": "planning",
+      "question": "What is the priority of the objects that the ego vehicle should consider?(in descending order)",
+      "ground_truth": "<c3,CAM_FRONT_RIGHT,305.8,350.0>, <c2,CAM_FRONT,380.0,468.3>, <c1,CAM_BACK,772.5,431.7>.",
+      "predicted": "The priority of the objects that the ego vehicle should consider (in descending order) is <c1,CAM_FRONT,1035.8,492.5>, <c4,CAM_FRONT,765.0,495.0>, <c3,CAM_BACK,845.0,510.0>, <c2,CAM_BACK,1005.0,500.8>."
+    },
+    {
+      "sample_token": "32b75adabfb341c787960cb0216f6cb5",
+      "category": "prediction",
+      "question": "What is the future state of <c3,CAM_FRONT,1279.2,475.8>?",
+      "ground_truth": "Stationary.",
+      "predicted": "Keep going straight."
+    },
+    {
+      "sample_token": "49d2a344c3ab44c79669f9b41b740c60",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "fc1decba1d684597aa6f9702bd3c4806",
+      "category": "perception",
+      "question": "What is the observed status of object <c2,CAM_BACK,1146.7,579.1>?",
+      "ground_truth": "Moving.",
+      "predicted": "Moving."
+    },
+    {
+      "sample_token": "b15005c22b7f44c39336edaf751ae5f0",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "7df06871e2ea4f9a8166f1b98ab76a7c",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is not moving.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "1b84132c4dc44eba94dfe7cac895efbd",
+      "category": "planning",
+      "question": "Is <c2,CAM_FRONT_RIGHT,1055.9,438.5> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "c251eb330e304affa0577415d7a5fd6a",
+      "category": "perception",
+      "question": "What is the status of the trailer that is to the back of the ego car?",
+      "ground_truth": "One trailer is parked.",
+      "predicted": "One trailer is parked."
+    },
+    {
+      "sample_token": "11ba7e5bc2b840c2a8e6000a2bebba21",
+      "category": "planning",
+      "question": "In this scenario, what are safe actions to take for the ego vehicle?",
+      "ground_truth": "Brake gently to a stop and turn left.",
+      "predicted": "Keep going at the same speed, decelerate gradually without braking."
+    },
+    {
+      "sample_token": "0aa725404dce47168b991c1dbdd9f32b",
+      "category": "planning",
+      "question": "What actions taken by the ego vehicle can lead to a collision with <c2,CAM_FRONT,748.3,580.0>?",
+      "ground_truth": "Accelerate and go straight.",
+      "predicted": "Accelerating and going straight."
+    },
+    {
+      "sample_token": "38e62c1800df44c78fda59afe56cfd2d",
+      "category": "perception",
+      "question": "What is the observed status of object <c4,CAM_FRONT,362.5,574.2>?",
+      "ground_truth": "Moving.",
+      "predicted": "Moving."
+    },
+    {
+      "sample_token": "821d9fe116384ad694de1cc6aeaada92",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "d4b3cf822022481a86e923f9a8d80642",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c1,CAM_BACK,702.5,665.8>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to remain stationary. The reason for this action is to follow the traffic rules, which has a high probability.",
+      "predicted": "The action is to remain stationary. The reason for this action is to follow the traffic rules, which has a high probability."
+    },
+    {
+      "sample_token": "4654503971f949ffb83b0972cd207a12",
+      "category": "prediction",
+      "question": "What object should the ego vehicle notice first when the ego vehicle is getting to the next possible location? What is the state of the object that is first noticed by the ego vehicle and what action should the ego vehicle take? What object should the ego vehicle notice second when the ego vehicle is getting to the next possible location? What is the state of the object perceived by the ego vehicle as second and what action should the ego vehicle take? What object should the ego vehicle notice third? What is the state of the object perceived by the ego vehicle as third and what action should the ego vehicle take?",
+      "ground_truth": "Firstly, notice that <c3,CAM_FRONT,543.7,421.3>. The object is a traffic sign, so the ego vehicle should continue going ahead at the same speed. Secondly, notice that <c1,CAM_FRONT,825.8,457.5>. The object is going ahead, so the ego vehicle should continue going ahead at the same speed. Thirdly, notice that <c2,CAM_BACK,833.3,511.7>. The object is going ahead, so the ego vehicle should continue going ahead at the same speed.",
+      "predicted": "Firstly, notice that <c3,CAM_FRONT,1025.8,496.7>. The object is going ahead, so the ego vehicle should continue at the same speed. Secondly, notice that <c1,CAM_FRONT,1005.0,495.0>. The object is stationary, so the ego vehicle should continue at the same speed. Thirdly, notice that <c2,CAM_BACK,83"
+    },
+    {
+      "sample_token": "9cd8fe18b9ce4662b50277a5e7fd91dc",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "401c380497824b0e8efafb8a6244a1e9",
+      "category": "prediction",
+      "question": "Which object is most likely to be occluded by <c1,CAM_BACK,785.8,665.0>? Would this object affect the ego vehicle? Based on this object, what action of the ego vehicle is dangerous?",
+      "ground_truth": "None, no, none.",
+      "predicted": "None, no, none."
+    },
+    {
+      "sample_token": "49d2a344c3ab44c79669f9b41b740c60",
+      "category": "perception",
+      "question": "What is the observed status of object <c1,CAM_BACK,831.7,517.5>?",
+      "ground_truth": "Moving.",
+      "predicted": "Moving."
+    },
+    {
+      "sample_token": "a40c02648c494fa6b4ad1f8afe39053e",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "e36c6286d4c04d22934270ebf66fca7e",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c1,CAM_FRONT,679.2,485.8> after the ego vehicle steps on the brakes?",
+      "ground_truth": "Low.",
+      "predicted": "Low."
+    },
+    {
+      "sample_token": "fc1250b6d3844bc9a1163246395c58d5",
+      "category": "prediction",
+      "question": "Is <c3,CAM_FRONT_LEFT,440.8,520.0> a traffic sign or a road barrier?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "a49262c15fd440b49a239dc7f8c2e0c9",
+      "category": "perception",
+      "question": "What is the status of the pedestrians that are to the back left of the ego car?",
+      "ground_truth": "Two pedestrians are moving.",
+      "predicted": "Many pedestrians are moving."
+    },
+    {
+      "sample_token": "7c7637690d8247a3b1f079420a33655d",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "a4ba2ac186aa4efbbd2d1396665ced0d",
+      "category": "planning",
+      "question": "Is it necessary for the ego vehicle to take <c4,CAM_FRONT,1273.9,474.4> into account?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "fc1decba1d684597aa6f9702bd3c4806",
+      "category": "prediction",
+      "question": "Except for the ego vehicle, what object would consider <c3,CAM_FRONT_LEFT,1482.1,615.6> to be most relevant to its decision?",
+      "ground_truth": "<c2,CAM_BACK,1146.7,579.1>.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "d538bb728f8f40698d8147a0361a6e92",
+      "category": "prediction",
+      "question": "Will <c1,CAM_BACK,691.5,554.2> change its motion state based on <c2,CAM_BACK,970.0,534.2>?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "f95390db354847229dc1f22820f86821",
+      "category": "perception",
+      "question": "What is the moving status of object <c5,CAM_BACK,695.8,505.8>?",
+      "ground_truth": "Going ahead.",
+      "predicted": "Going ahead."
+    },
+    {
+      "sample_token": "5aaa5aa3345945819e247b6d393eebc4",
+      "category": "perception",
+      "question": "Are there parked cars to the front of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "a2154c5c68934831818cc14833331a7b",
+      "category": "prediction",
+      "question": "Would <c2,CAM_FRONT,532.5,500.8> be in the moving direction of the ego vehicle?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "0b0758daa8c94fbfabf45d0e24e1e37e",
+      "category": "planning",
+      "question": "Is <c3,CAM_FRONT,1129.2,495.8> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "8b8d2d67f04249ad9ff758d0b26e771b",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "e36c6286d4c04d22934270ebf66fca7e",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "60e41761f6af4acc959cda7d534b955b",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "7f34cdbe2a0b46038a647110552dd2c1",
+      "category": "perception",
+      "question": "Are there parked trailers to the front of the ego car?",
+      "ground_truth": "No.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "b6fd3540696d43bd990ac93b6d32b849",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c1,CAM_BACK_LEFT,240.8,555.8>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to keep going at the same speed. The reason for this action is that the object has little reference value for the ego vehicle, with a high probability.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "cb358f68fce7424fb521b6c5c020cfad",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c5,CAM_BACK_RIGHT,965.0,647.5>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to keep going at the same speed. The reason is that there is no safety issue. The probability is high.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "01f7ae23f477485f981b23f508ffd0c8",
+      "category": "perception",
+      "question": "Please describe the current scene.",
+      "ground_truth": "There is one moving car in front of the ego car and one parked car behind the ego car.",
+      "predicted": "There is one moving car in front of the ego car, one moving car behind the ego car, one parked car in front of the ego car, and one moving pedestrian in front of the ego car."
+    },
+    {
+      "sample_token": "2868f91f245f480d9504299f6b94a6f9",
+      "category": "planning",
+      "question": "What actions taken by the ego vehicle can lead to a collision with <c3,CAM_BACK,264.9,670.8>?",
+      "ground_truth": "Reversing to the right rear can lead to a collision with <c3,CAM_BACK,264.9,670.8>.",
+      "predicted": "Back up."
+    },
+    {
+      "sample_token": "2e1633cc94494e86ab3eb92703ca1a84",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is not moving.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "1215ff38637849ab9a5282b5eeb662ab",
+      "category": "perception",
+      "question": "Are there moving buses to the back right of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "f95390db354847229dc1f22820f86821",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c2,CAM_FRONT,1290.8,534.2>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to brake gently to a stop. The reason is to follow the traffic rules, and the probability is high.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "a238e225dfdb492bad1b5253d7fb1a20",
+      "category": "perception",
+      "question": "What is the status of the bus that is to the front of the ego car?",
+      "ground_truth": "One bus is moving.",
+      "predicted": "One bus is moving."
+    },
+    {
+      "sample_token": "58ec3754b5684cb38e6f3de1f4c92d95",
+      "category": "planning",
+      "question": "Is <c4,CAM_FRONT,762.5,485.8> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "1f849b9356d54294b0ad4a9045fe244c",
+      "category": "planning",
+      "question": "What actions taken by the ego vehicle can lead to a collision with <c2,CAM_FRONT_LEFT,930.0,619.2>?",
+      "ground_truth": "No such action will lead to a collision.",
+      "predicted": "Sharp left turn."
+    },
+    {
+      "sample_token": "f0dd4da4b466435db841e8f7e62a1c63",
+      "category": "perception",
+      "question": "What is the visual description of <c2,CAM_BACK,860.8,544.2>?",
+      "ground_truth": "Brown SUV.",
+      "predicted": "Black sedan."
+    },
+    {
+      "sample_token": "73fe910f3ef647739a9a42ff3c31291c",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is steering to the right. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "cc4fe0cb5e094d798902dc19ea800510",
+      "category": "perception",
+      "question": "What is the visual description of <c3,CAM_FRONT_LEFT,678.3,686.7>?",
+      "ground_truth": "The visual description of <c3,CAM_FRONT_LEFT,678.3,686.7> is a person wearing a gray shirt.",
+      "predicted": "Black sedan."
+    },
+    {
+      "sample_token": "d87d7642231342578772ed2c7bf4b779",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is slightly steering to the right. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving slowly."
+    },
+    {
+      "sample_token": "4a1ec83d5b87456cb68460eb6be01f6e",
+      "category": "planning",
+      "question": "Is <c1,CAM_FRONT,421.7,556.7> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "45ee86d8b3ce4efc8bb6bbb1f5df32f0",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is not moving.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "e91879b1ab1a4a7a80d2be6e89f2f5d8",
+      "category": "perception",
+      "question": "What is the moving status of object <c1,CAM_FRONT_RIGHT,668.3,542.6>?",
+      "ground_truth": "Going ahead.",
+      "predicted": "Going ahead."
+    },
+    {
+      "sample_token": "45afcd537c0f496c86b15f0f3cb9fc5d",
+      "category": "perception",
+      "question": "What are objects to the back right of the ego car?",
+      "ground_truth": "There are many cars and one truck to the back right of the ego car.",
+      "predicted": "There are many cars and one truck to the back right of the ego car."
+    },
+    {
+      "sample_token": "b7275d52179546fb88f4c523f3737933",
+      "category": "planning",
+      "question": "What is the target action of the ego vehicle?",
+      "ground_truth": "Go straight.",
+      "predicted": "Go straight."
+    },
+    {
+      "sample_token": "d6ce7bb2eb784100b26f6df124340fe1",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c1,CAM_BACK,182.1,351.4> after the ego vehicle goes straight and keeps the same speed?Does the ego vehicle tend to take the primary responsibility for the collision?",
+      "ground_truth": "High, yes.",
+      "predicted": "High, yes."
+    },
+    {
+      "sample_token": "fcafd3944ae64aaf908b18425694c4f3",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "a238e225dfdb492bad1b5253d7fb1a20",
+      "category": "prediction",
+      "question": "Except for the ego vehicle, what object would consider <c2,CAM_FRONT,712.5,497.5> to be most relevant to its decision?",
+      "ground_truth": "None.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "70cae19d825d49aba3948f649157d6f3",
+      "category": "planning",
+      "question": "What is the target action of the ego vehicle?",
+      "ground_truth": "Stationary.",
+      "predicted": "Stationary."
+    },
+    {
+      "sample_token": "37c41843a70f4e878d871ad05cc0927b",
+      "category": "planning",
+      "question": "Is <c3,CAM_FRONT_LEFT,1149.2,617.5> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "caa8be4d272d49719693a75c0eb68737",
+      "category": "perception",
+      "question": "What is the observed status of object <c1,CAM_FRONT,292.5,516.7>?",
+      "ground_truth": "Moving.",
+      "predicted": "Moving."
+    },
+    {
+      "sample_token": "9d1986eb69044549a45e3acc7fe846ca",
+      "category": "perception",
+      "question": "Identify all the traffic elements in the front view, categorize them, determine their status, and predict the bounding box around each one. The output should be a list formatted as (c, s, x1, y1, x2, y2), where c represents the category, s denotes the status, and x1, y1, x2, y2 are the offsets of the top-left and bottom-right corners of the box relative to the center point.",
+      "ground_truth": "There are many traffic elements in the front view. The information of these traffic elements is [(traffic light, green, 741.43, 478.45, 747.75, 485.48), (traffic light, green, 944.32, 433.44, 949.96, 448.79), (traffic light, green, 904.36, 434.35, 909.67, 447.71), (traffic light, unknown, 831.86, 423.96, 839.54, 442.95), (traffic light, unknown, 787.35, 427.8, 795.72, 447.33)].",
+      "predicted": "There are many traffic elements in the front view. The information of these traffic elements is [(traffic light, red, 1035.29, 406.78, 1049.75, 425.2), (traffic light, red, 1005.15, 406.78, 1019.59, 425.2), ("
+    },
+    {
+      "sample_token": "e25cdf4e25464a919fb722baf1984982",
+      "category": "planning",
+      "question": "What is the priority of the objects that the ego vehicle should consider?(in descending order)",
+      "ground_truth": "The priority of the objects that the ego vehicle should consider, in descending order, is <c3,CAM_FRONT,1378.5,460.9>, <c2,CAM_BACK_LEFT,811.7,502.5>, <c1,CAM_BACK,512.5,430.8>, <c4,CAM_BACK_RIGHT,1342.5,460.8>.",
+      "predicted": "The priority of the objects that the ego vehicle should consider (in descending order) is <c1,CAM_FRONT,1035.8,492.5>, <c4,CAM_FRONT,765.0,495.0>, <c3,CAM_BACK,835.0,510.0>, <c2,CAM_BACK,835.0,510.0>."
+    },
+    {
+      "sample_token": "108de7d185324283b8abe64df99a7c6e",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "2feea14e45534b8e827eaaf82b5f5b53",
+      "category": "prediction",
+      "question": "Based on the observations of <c3,CAM_BACK,1000.1,346.6>, what are possible actions to be taken by <c1,CAM_BACK,673.3,540.0>? What is the reason?",
+      "ground_truth": "The action is to keep going at the same speed; the reason is that there is no safety issue.",
+      "predicted": "The action is to keep going at the same speed; the reason is that there is no safety issue."
+    },
+    {
+      "sample_token": "37938fd79ce148c19b56c77d3a50b994",
+      "category": "planning",
+      "question": "Is <c3,CAM_FRONT,873.3,460.0> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "379da2cf3d6a4956b174ca95148bddd9",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c4,CAM_FRONT_RIGHT,472.8,547.5>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to remain stationary. The reason for this action is to follow the traffic rules. The probability of this action is high.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "40be36789a1c45cb9562b0d515ad7d23",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c2,CAM_FRONT_LEFT,503.6,666.9> after the ego vehicle goes straight and keeps the same speed?",
+      "ground_truth": "Low.",
+      "predicted": "Low."
+    },
+    {
+      "sample_token": "825d52c255ca46fc9ae7a7fc43d44816",
+      "category": "perception",
+      "question": "What is the status of the pedestrians that are to the front left of the ego car?",
+      "ground_truth": "Two pedestrians are moving.",
+      "predicted": "Two pedestrians are moving."
+    },
+    {
+      "sample_token": "dd718d1086214d18af7238408d4b4bd1",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "5fbf646e371a44fcb6ebd6b9e6fa0f1f",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is not moving.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "459d40f4e71940eb930847582b16fd2a",
+      "category": "planning",
+      "question": "In this scenario, what are safe actions to take for the ego vehicle?",
+      "ground_truth": "Decelerate gradually without braking and brake gently to a stop.",
+      "predicted": "Keep going at the same speed, decelerate gradually without braking."
+    },
+    {
+      "sample_token": "bbd5199ba215415fae929f2762f87a7c",
+      "category": "prediction",
+      "question": "What object would consider <c1,CAM_BACK,810.0,492.5> to be most relevant to its decision?",
+      "ground_truth": "The ego vehicle.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "1e16aa8e6c9f4d65bdd4cb36b8504328",
+      "category": "prediction",
+      "question": "What is the future state of <c1,CAM_BACK,667.6,530.4>?",
+      "ground_truth": "Turn right.",
+      "predicted": "Keep going straight."
+    },
+    {
+      "sample_token": "7b4ac539f491478fba47e53ebaec3c0f",
+      "category": "planning",
+      "question": "What is the priority of the objects that the ego vehicle should consider?(in descending order)",
+      "ground_truth": "The priority of the objects that the ego vehicle should consider (in descending order) is <c2,CAM_FRONT_RIGHT,1005.0,650.8>, <c5,CAM_FRONT,440.8,468.1>, <c4,CAM_FRONT,715.0,498.3>, <c6,CAM_FRONT,764.8,422.1>, <c3,CAM_BACK,375.8,560.8>, <c1,CAM_BACK,791.2,537.2>.",
+      "predicted": "The priority of the objects that the ego vehicle should consider (in descending order) is <c1,CAM_FRONT,1035.8,492.5>, <c4,CAM_FRONT,765.0,495.0>, <c3,CAM_BACK,835.0,535.0>, <c2,CAM_BACK,835.0,535.0>."
+    },
+    {
+      "sample_token": "62ac9e73d0eb4c7a9b537384270efb2f",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "9bf5bb3ce72f462a9269dce96f28e424",
+      "category": "prediction",
+      "question": "Which object is most likely to be occluded by <c1,CAM_FRONT,1050.0,500.8>? Would this object affect the ego vehicle? Based on this object, what action of the ego vehicle is dangerous?",
+      "ground_truth": "None, no, none.",
+      "predicted": "None, no, none."
+    },
+    {
+      "sample_token": "d5a1fc03ea4d4876a0bc7a04e426fff8",
+      "category": "perception",
+      "question": "What is the moving status of object <c3,CAM_BACK,843.3,530.0>?",
+      "ground_truth": "Going ahead.",
+      "predicted": "Going ahead."
+    },
+    {
+      "sample_token": "b50f3fe7fdcc416396a941dd1026dd8e",
+      "category": "perception",
+      "question": "Are there parked cars to the back of the ego car?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "38ff62778a064f7baaf323a2dc994eb9",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving with normal speed.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "de51db30165749aeb93fdbf1f1f7e79d",
+      "category": "perception",
+      "question": "What are objects to the front of the ego car?",
+      "ground_truth": "There is one bicycle, one car, two barriers, and one traffic cone in front of the ego car.",
+      "predicted": "There are many cars and one pedestrian in front of the ego car."
+    },
+    {
+      "sample_token": "3e39a109a22941d4a1f1cbd39832cf5f",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is slightly steering to the right. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "f10b6232cf9243a2815ee44c11e45fc5",
+      "category": "perception",
+      "question": "What is the observed status of object <c3,CAM_BACK,856.7,521.7>?",
+      "ground_truth": "Moving.",
+      "predicted": "Moving."
+    },
+    {
+      "sample_token": "dae6a9febc3447b0999dec350965e67a",
+      "category": "perception",
+      "question": "Is there any traffic element in the front view?",
+      "ground_truth": "Yes, there are traffic elements in the front view.",
+      "predicted": "Yes, there are traffic elements in the front view."
+    },
+    {
+      "sample_token": "164e524f52dd444d9ad0ac42d4d21025",
+      "category": "prediction",
+      "question": "What kind of traffic sign is <c3,CAM_FRONT,401.7,652.9>?",
+      "ground_truth": "White straight arrow.",
+      "predicted": "Traffic cone."
+    },
+    {
+      "sample_token": "ac23f4f470a1414da9722fbe634caa7d",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is not moving.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is not moving."
+    },
+    {
+      "sample_token": "272ac752ea204e9891ebdb2fb8928fab",
+      "category": "prediction",
+      "question": "What is the future state of <c5,CAM_FRONT,1366.7,487.5>?",
+      "ground_truth": "Stationary.",
+      "predicted": "Keep going straight."
+    },
+    {
+      "sample_token": "2c66893c302944c3944c0d621655970e",
+      "category": "planning",
+      "question": "What actions could the ego vehicle take based on <c2,CAM_BACK,826.7,522.5>? Why take this action and what's the probability?",
+      "ground_truth": "The action is to keep going at the same speed. The reason is to avoid a collision, which is high in probability.",
+      "predicted": "The action is to keep going at the same speed. The reason is that there is no safety issue, and the probability is high."
+    },
+    {
+      "sample_token": "107e16415d004a3b8a56f39947475ec7",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is slightly steering to the left. The ego vehicle is driving very fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "fe155b46ed33446fbb75e26d946fe6f7",
+      "category": "perception",
+      "question": "Are there moving construction vehicles to the front of the ego car?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "345a0ac2abe943bf94bd1527fcb3f5a2",
+      "category": "prediction",
+      "question": "Would <c2,CAM_FRONT_LEFT,1166.7,630.8> be in the moving direction of the ego vehicle?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "1fe1d4ffcb2446fb9e6a626143faaa2f",
+      "category": "perception",
+      "question": "What is the status of the pedestrian that is to the front of the ego car?",
+      "ground_truth": "The pedestrian in front of the ego car is moving.",
+      "predicted": "The pedestrian in front of the ego car is moving."
+    },
+    {
+      "sample_token": "ff141f02933945aa97307cfe1269ab3b",
+      "category": "prediction",
+      "question": "Except for the ego vehicle, what object would consider <c4,CAM_FRONT,1083.3,500.8> to be most relevant to its decision?",
+      "ground_truth": "None.",
+      "predicted": "None."
+    },
+    {
+      "sample_token": "e7a2ebae15934a35bdd473bacea3fed6",
+      "category": "prediction",
+      "question": "What is the future state of <c1,CAM_BACK,888.3,505.8>?",
+      "ground_truth": "Keep going straight.",
+      "predicted": "Keep going straight."
+    },
+    {
+      "sample_token": "45afcd537c0f496c86b15f0f3cb9fc5d",
+      "category": "perception",
+      "question": "What is the status of the cars that are to the back of the ego car?",
+      "ground_truth": "Many cars are parked, and three are moving.",
+      "predicted": "Many cars are parked, and one is moving."
+    },
+    {
+      "sample_token": "70cae19d825d49aba3948f649157d6f3",
+      "category": "planning",
+      "question": "Is it necessary for the ego vehicle to take <c1,CAM_FRONT_LEFT,1439.2,705.8> into account?",
+      "ground_truth": "Yes.",
+      "predicted": "Yes."
+    },
+    {
+      "sample_token": "90db859e924945e0a147a5403878e526",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c2,CAM_FRONT,1080.8,477.5> after the ego vehicle goes straight and keeps the same speed?",
+      "ground_truth": "Low.",
+      "predicted": "Low."
+    },
+    {
+      "sample_token": "1e3d806f12b1473b8367bb78016e28af",
+      "category": "planning",
+      "question": "Is <c1,CAM_BACK_LEFT,1351.7,585.8> an object that the ego vehicle should consider in the current scene?",
+      "ground_truth": "Yes.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "05fa079df9534a328040c0dd2ba2103d",
+      "category": "prediction",
+      "question": "In this scenario, what object is most likely to consider <c4,CAM_FRONT,1195.8,648.3>?",
+      "ground_truth": "The ego vehicle.",
+      "predicted": "The ego vehicle."
+    },
+    {
+      "sample_token": "3a8e7003ede54b008ec4589adc8c9db8",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving very fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "4246e57f018745c9b2bc68feb3d71b58",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving slowly."
+    },
+    {
+      "sample_token": "2c8a728fe9914944964a694720d7785c",
+      "category": "planning",
+      "question": "In this scenario, what are safe actions to take for the ego vehicle?",
+      "ground_truth": "Decelerate gradually without braking and brake gently to a stop.",
+      "predicted": "Keep going at the same speed, decelerate gradually without braking."
+    },
+    {
+      "sample_token": "dae6a9febc3447b0999dec350965e67a",
+      "category": "prediction",
+      "question": "Will <c3,CAM_BACK,109.0,637.2> be in the moving direction of <c1,CAM_FRONT,962.5,565.0>?",
+      "ground_truth": "No.",
+      "predicted": "No."
+    },
+    {
+      "sample_token": "ec063448d4c045b0b71cfed7acd277cc",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "38e62c1800df44c78fda59afe56cfd2d",
+      "category": "prediction",
+      "question": "Are <c1,CAM_BACK,788.3,672.5> and <c4,CAM_FRONT,362.5,574.2> traffic signs?",
+      "ground_truth": "Neither is a traffic sign.",
+      "predicted": "Neither is a traffic sign."
+    },
+    {
+      "sample_token": "cb7762a9cf1d42c7b63c234abc8b342c",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is slightly steering to the left. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "a1b3e60381d84aeb800a4e1783d86db4",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is slightly steering to the left. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "87ab2fabf08e4b7bbd359fe8a9b97117",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving slowly.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    },
+    {
+      "sample_token": "401c380497824b0e8efafb8a6244a1e9",
+      "category": "planning",
+      "question": "What is the probability of colliding with <c4,CAM_FRONT_RIGHT,1045.8,564.2> after the ego vehicle goes straight and keeps the same speed?",
+      "ground_truth": "Low.",
+      "predicted": "Low."
+    },
+    {
+      "sample_token": "abff1081848f4564b8fed609a1db5475",
+      "category": "prediction",
+      "question": "What object would consider <c5,CAM_FRONT,890.0,503.3> to be most relevant to its decision?",
+      "ground_truth": "The ego vehicle.",
+      "predicted": "The ego vehicle."
+    },
+    {
+      "sample_token": "71aa010c521d4eeb9845d8d587ed68dc",
+      "category": "planning",
+      "question": "What is the target action of the ego vehicle?",
+      "ground_truth": "Go straight.",
+      "predicted": "Go straight."
+    },
+    {
+      "sample_token": "eb3a44c220cc4e9eb06bd69727da22de",
+      "category": "behavior",
+      "question": "Predict the behavior of the ego vehicle.",
+      "ground_truth": "The ego vehicle is going straight. The ego vehicle is driving fast.",
+      "predicted": "The ego vehicle is going straight. The ego vehicle is driving fast."
+    }
+  ],
+  "latency_seconds": 70.34
+}

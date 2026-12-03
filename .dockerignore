@@ -12,19 +12,36 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Large binary checkpoints & weights (mount via host volume)
+# Datasets and large binary files (mount via volumes, NEVER send to build context)
+data/
+dataset/
+datasets/
+bev_features/
+vqa_datasets/
+outputs/
+outputs_user/
+
+# Large checkpoints & weights
 checkpoints/
 *.pt
+**/*.pt
 *.pth
+**/*.pth
 *.safetensors
+**/*.safetensors
 *.ckpt
+**/*.ckpt
 
 # Memmap & dataset caches
 cache/
 *.bin
+**/*.bin
 *.mmap
+**/*.mmap
 *.npy
+**/*.npy
 *.npz
+**/*.npz
 
 # Build & packaging
 dist/

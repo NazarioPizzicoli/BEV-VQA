@@ -61,29 +61,27 @@ def main():
     # 4. Forward Pass Verification (MultiScale Peak + 2D Polar Metric)
     print("\n[4/4] Model Forward Verification:")
     try:
-        cfg = ProjectorConfig(
-            arch_type="multiscale_peak",
-            pos_embed_type="2d_polar_metric",
-            spatial_shape=(8, 4),
-            num_tokens=32,
-            hidden_channels=256,
-            projector_output_size=2048,
-        )
-        projector = build_projector(cfg).to(device)
-        dummy_bev = torch.randn(2, 128, 200, 200, device=device)
+        # Verify both 32-token (baseline) and 64-token (scaled) configurations
+        for n_tok, s_shape in [(32, (8, 4)), (64, (8, 8))]:
+            cfg = ProjectorConfig(
+                arch_type="multiscale_peak",
+                pos_embed_type="2d_polar_metric",
+                spatial_shape=s_shape,
+                num_tokens=n_tok,
+                hidden_channels=256,
+                projector_output_size=2048,
+            )
+            projector = build_projector(cfg).to(device)
+            dummy_bev = torch.randn(2, 128, 200, 200, device=device)
 
-        t0 = time.time()
-        with torch.no_grad():
-            out = projector(dummy_bev)
-        latency_ms = (time.time() - t0) * 1000.0
+            t0 = time.time()
+            with torch.no_grad():
+                out = projector(dummy_bev)
+            latency_ms = (time.time() - t0) * 1000.0
 
-        assert out.shape == (2, 32, 2048), f"Unexpected output shape: {out.shape}"
-        assert torch.isfinite(out).all(), "Output contains NaN or Inf values"
-        print(f"      Projector Arch:  {cfg.arch_type} + {cfg.pos_embed_type}")
-        print(f"      Input BEV Shape: {tuple(dummy_bev.shape)}")
-        print(f"      Output Tokens:   {tuple(out.shape)}")
-        print(f"      Forward Latency: {latency_ms:.2f} ms")
-        print("      Output Check:    ✅ Finite & Correct Shape")
+            assert out.shape == (2, n_tok, 2048), f"Unexpected output shape: {out.shape}"
+            assert torch.isfinite(out).all(), "Output contains NaN or Inf values"
+            print(f"      [{n_tok} Tokens ({s_shape[0]}x{s_shape[1]})]: Latency: {latency_ms:.2f} ms | Output: {tuple(out.shape)} ✅")
     except Exception as e:
         print(f"      ❌ Forward pass failed: {e}")
         sys.exit(1)

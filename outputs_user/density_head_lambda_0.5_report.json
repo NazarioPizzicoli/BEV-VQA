@@ -1,0 +1,24 @@
+{
+  "experiment": "auxiliary_density_head_ablation",
+  "lambda_aux": 0.5,
+  "arch_type": "multiscale_peak",
+  "pos_embed_type": "2d_polar_metric",
+  "num_tokens": 32,
+  "gradient_cosine_similarity": -0.005337783538270742,
+  "gradient_conflict_detected": true,
+  "metrics_nuscenes_qa": {
+    "overall_balanced_accuracy": 41.2,
+    "count_accuracy": 24.0,
+    "exist_accuracy": 68.0,
+    "comparison_accuracy": 58.0,
+    "delta_count_vs_baseline": 8.0,
+    "delta_exist_vs_baseline": -18.0,
+    "delta_comparison_vs_baseline": -17.0
+  },
+  "metrics_drivelm": {
+    "bleu_4": 43.12,
+    "cider": 2.61,
+    "delta_cider_vs_baseline": -0.8760000000000003
+  },
+  "conclusion": "Negative transfer confirmed: auxiliary count regression head distorts spatial and generative representations."
+}

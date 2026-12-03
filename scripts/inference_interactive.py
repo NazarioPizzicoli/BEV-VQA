@@ -23,6 +23,13 @@ import datetime
 import json
 import logging
 import os
+import warnings
+
+# Suppress harmless generation flag warnings for clean presentation
+warnings.filterwarnings("ignore", category=UserWarning, module="transformers")
+warnings.filterwarnings("ignore", message=".*The following generation flags are not valid.*")
+warnings.filterwarnings("ignore", message=".*torch_dtype is deprecated.*")
+
 from bev_vqa.utils.io import get_default_paths
 
 _PATHS = get_default_paths()
@@ -406,18 +413,26 @@ class BEVInferencePipeline:
             else torch.amp.autocast("cpu", dtype=torch.bfloat16)
         )
 
+        gen_kwargs = {
+            "bev": bev,
+            "input_ids": tokens["input_ids"],
+            "attention_mask": tokens["attention_mask"],
+            "max_new_tokens": max_new_tokens,
+            "pad_token_id": self.tokenizer.pad_token_id,
+            "eos_token_id": self.tokenizer.eos_token_id,
+        }
+        if temperature > 0.0:
+            gen_kwargs["do_sample"] = True
+            gen_kwargs["temperature"] = temperature
+        else:
+            gen_kwargs["do_sample"] = False
+            gen_kwargs["top_p"] = None
+            gen_kwargs["top_k"] = None
+            gen_kwargs["temperature"] = None
+
         t0 = time.time()
         with torch.no_grad(), autocast_ctx:
-            gen_ids = self.model.generate(
-                bev=bev,
-                input_ids=tokens["input_ids"],
-                attention_mask=tokens["attention_mask"],
-                max_new_tokens=max_new_tokens,
-                do_sample=(temperature > 0.0),
-                temperature=temperature if temperature > 0.0 else None,
-                pad_token_id=self.tokenizer.pad_token_id,
-                eos_token_id=self.tokenizer.eos_token_id,
-            )
+            gen_ids = self.model.generate(**gen_kwargs)
         elapsed_ms = (time.time() - t0) * 1000.0
 
         raw_answer = self.tokenizer.decode(gen_ids[0], skip_special_tokens=True).strip()
@@ -610,9 +625,21 @@ def run_interactive_session(pipeline: BEVInferencePipeline, open_gui: bool = Fal
     print(f"  Device:                             {pipeline.device}")
     print(f"{MAGENTA}----------------------------------------------------------------------{Colors.RESET}\n")
 
-    # Prefer scenes that have both BEV and official questions
+    # Index tokens by source dataset
     rich_tokens = [t for t in pipeline.available_bevs.keys() if t in pipeline.questions_by_token]
+    drivelm_tokens = [
+        t for t in rich_tokens
+        if any(q.get("source") == "DriveLM" for q in pipeline.questions_by_token.get(t, []))
+    ]
+    nuscenes_tokens = [
+        t for t in rich_tokens
+        if any(q.get("source") == "NuScenes-QA" for q in pipeline.questions_by_token.get(t, []))
+    ]
     all_tokens = list(pipeline.available_bevs.keys())
+
+    print(f"  DriveLM scenes with BEV:            {len(drivelm_tokens):,}")
+    print(f"  NuScenes-QA scenes with BEV:        {len(nuscenes_tokens):,}")
+    print(f"{MAGENTA}----------------------------------------------------------------------{Colors.RESET}\n")
 
     if not all_tokens:
         print(f"{RED}No BEV feature files found. Please check --bev-dirs paths.{Colors.RESET}")
@@ -623,7 +650,7 @@ def run_interactive_session(pipeline: BEVInferencePipeline, open_gui: bool = Fal
         if active_token is None:
             try:
                 token_input = input(
-                    f"{Colors.BOLD}{Colors.CYAN}Enter sample_token or press [Enter] for random sample ('q' to quit): {Colors.RESET}"
+                    f"{Colors.BOLD}{Colors.CYAN}Enter sample_token or [Enter] for random sample ([D] DriveLM, [N] NuScenes-QA, [Q] quit): {Colors.RESET}"
                 ).strip()
             except (KeyboardInterrupt, EOFError):
                 print("\nExiting interactive session.")
@@ -633,7 +660,13 @@ def run_interactive_session(pipeline: BEVInferencePipeline, open_gui: bool = Fal
                 print("Session finished.")
                 break
 
-            if token_input:
+            if token_input.lower() in ["d", "drivelm"]:
+                pool = drivelm_tokens if drivelm_tokens else rich_tokens
+                target_token = random.choice(pool) if pool else random.choice(all_tokens)
+            elif token_input.lower() in ["n", "nusc", "nuscenes", "nuscenes-qa"]:
+                pool = nuscenes_tokens if nuscenes_tokens else rich_tokens
+                target_token = random.choice(pool) if pool else random.choice(all_tokens)
+            elif token_input:
                 target_token = token_input
                 if target_token not in pipeline.available_bevs and pipeline.find_bev_path(target_token) is None:
                     print(f"{Colors.YELLOW}Warning: Token '{target_token}' not found in indexed BEV feature files. Try another.{Colors.RESET}\n")
@@ -672,12 +705,13 @@ def run_interactive_session(pipeline: BEVInferencePipeline, open_gui: bool = Fal
                 print(f"  {DIM}(No pre-indexed questions found for this token in DriveLM / NuScenes-QA){Colors.RESET}")
 
             print(f"  {Colors.BOLD}[C]{Colors.RESET} Custom question")
-            print(f"  {Colors.BOLD}[N]{Colors.RESET} Next random sample")
+            print(f"  {Colors.BOLD}[D]{Colors.RESET} Next DriveLM scene")
+            print(f"  {Colors.BOLD}[N]{Colors.RESET} Next NuScenes-QA scene")
             print(f"  {Colors.BOLD}[T]{Colors.RESET} Specific sample token")
             print(f"  {Colors.BOLD}[Q]{Colors.RESET} Quit")
 
             try:
-                choice = input(f"\n{Colors.BOLD}Select an option [1-{len(qs)} / C / N / T / Q]: {Colors.RESET}").strip()
+                choice = input(f"\n{Colors.BOLD}Select an option [1-{len(qs)} / C / D / N / T / Q]: {Colors.RESET}").strip()
             except (KeyboardInterrupt, EOFError):
                 return
 
@@ -688,9 +722,15 @@ def run_interactive_session(pipeline: BEVInferencePipeline, open_gui: bool = Fal
                 print("Session terminated.")
                 return
 
-            if choice.lower() in ["n", "next"]:
-                pool = rich_tokens if rich_tokens else all_tokens
-                active_token = random.choice(pool)
+            if choice.lower() in ["d", "drivelm"]:
+                pool = drivelm_tokens if drivelm_tokens else rich_tokens
+                active_token = random.choice(pool) if pool else random.choice(all_tokens)
+                print()
+                break
+
+            if choice.lower() in ["n", "next", "nuscenes"]:
+                pool = nuscenes_tokens if nuscenes_tokens else rich_tokens
+                active_token = random.choice(pool) if pool else random.choice(all_tokens)
                 print()
                 break  # Jump directly to next scene
 
