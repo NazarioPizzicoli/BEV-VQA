@@ -26,7 +26,10 @@ def main() -> None:
     parser.add_argument("--llm-path", type=str, default=None, help="Override the LLM location stored in config.json")
     parser.add_argument("--modes", nargs="+", default=list(BEV_MODES), choices=BEV_MODES)
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--max-new-tokens", type=int, default=16, help="Raise for chain-of-thought models")
+    parser.add_argument("--max-new-tokens", type=int, default=None,
+                        help="Default: 16 for answer-only models, 320 for chain-of-thought models (from config.json)")
+    parser.add_argument("--spatial-scenes", type=str, default=_PATHS["spatial_scenes"],
+                        help="GT scene table, to score the scene blocks of chain-of-thought models")
     parser.add_argument("--subset-per-cat", type=int, default=0, help="0 = all questions; >0 = quick seeded subset")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--report-path", type=str, default="outputs/nuscenes_qa_eval_report.json")

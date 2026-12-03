@@ -35,6 +35,9 @@ class BEVVLMConfig:
         lora_target_modules (List[str]): List of modules to apply LoRA to.
         bev_token (str): Special token representing the BEV input.
         llm_dtype (str): Weight dtype of the frozen LLM ("float16" or "bfloat16").
+        cot_mode (str): Target format the model was trained on: "none" (answer only),
+            "relevant" or "all" (spatial chain-of-thought, see bev_vqa.data.spatial_cot).
+        cot_max_objects (int): Maximum objects listed in the chain-of-thought.
     """
     llm_name_or_path: str = "Qwen/Qwen2.5-3B-Instruct"
     projector_config: ProjectorConfig = field(default_factory=ProjectorConfig)
@@ -44,6 +47,8 @@ class BEVVLMConfig:
     lora_target_modules: List[str] = field(default_factory=lambda: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     bev_token: str = BEV_TOKEN
     llm_dtype: str = "float16"
+    cot_mode: str = "none"
+    cot_max_objects: int = 20
 
     def to_dict(self) -> Dict:
         """Serializable representation, stored as config.json in every checkpoint."""

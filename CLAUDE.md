@@ -27,7 +27,8 @@ Evaluation and training (these need a GPU, the data and the checkpoints):
 python scripts/evaluate_nuscenes_qa.py --checkpoint <dir>                     # full split, real/shuffle/blind BEV
 python scripts/evaluate_nuscenes_qa.py --checkpoint <dir> --subset-per-cat 20  # quick check, not for reported numbers
 python scripts/evaluate_drivelm_nlg.py --checkpoint <dir> --num-samples 100
-python scripts/train_sota_nuscenes_boost.py ... --dry-run    # 2-step sanity check
+python scripts/train.py --output-dir checkpoints/<run> --grid 8 --cot {none,relevant,all} [--blind] [--dry-run] [--resume]
+make train GPU_ID=0 RUN=<run> ARGS="..."    # same, in Docker on the HPC; make eval RUN=<run> evaluates best_model
 ```
 
 Data preparation and diagnostics:
@@ -69,6 +70,12 @@ Some shell scripts (`scripts/train_drivelm_64.sh`) hardcode container paths inst
 - The tokenizer gets an extra special token `<|bev|>` (`constants.BEV_TOKEN`). The dataset (`data/dataset.py:_prepare_sample`) puts `num_bev_tokens` copies of it at the start of the user turn, inside the Qwen chat template.
 - `BEVVLM.prepare_multimodal_inputs` replaces the span from the first to the last `<|bev|>` with the projector's N output embeddings. It extends `attention_mask` to match, sets the labels for those positions to `-100`, and right-pads the batch again.
 - Labels mask the whole prompt, so loss is computed on the answer and EOS only.
+
+**Unified trainer (`scripts/train.py`, data in `data/qa_train.py`).**
+- It is the training script for new experiments. It trains a `GridProjector` plus LoRA with plain token cross-entropy: no boost loss, and natural category order unless `--sampler balanced`.
+- `--cot relevant|all` makes the target `<scene>…</scene>\nAnswer: …` from `spatial_scenes_v1.0-trainval.json`. `cot_mode` is stored in `config.json`, so evaluation picks the matching system prompt (`spatial_cot.system_prompt_for`), `max_new_tokens` and object-F1 scoring by itself.
+- Model selection: generation on a per-category subset of `nuscenes_qa_official_heldout.json`. The result goes to `best_model/`; `last/` holds the resumable state.
+- No DDP. With two GPUs, run two independent jobs.
 
 **Training stages (`BEVVLM.set_stage`).**
 - Stage 1 (`scripts/run_stage1_pretrain.py`) trains only the projector, on OmniDrive descriptions.

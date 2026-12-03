@@ -49,7 +49,7 @@ define run_docker
 		$(1)
 endef
 
-.PHONY: help build run attach verify eval-drivelm eval-nuscenes interactive demo train-dryrun train-nuscenes-64 train-drivelm-64 test
+.PHONY: help build run attach verify train eval eval-drivelm eval-nuscenes interactive demo train-dryrun train-nuscenes-64 train-drivelm-64 test
 
 help:
 	@echo "RobeSafe BEV-VLM Management Commands:"
@@ -65,6 +65,8 @@ help:
 	@echo "  make train-nuscenes-64   Train BEV-VLM on NuScenes-QA scaled to 64 tokens (8x8)"
 	@echo "  make train-drivelm-64    Train BEV-VLM on DriveLM scaled to 64 tokens (8x8)"
 	@echo "  make test                Run pytest test suite"
+	@echo "  make train RUN=name ARGS='...'  scripts/train.py -> checkpoints/RUN (container bev_vlm_USER_RUN)"
+	@echo "  make eval  RUN=name [ARGS='...'] full NuScenes-QA val of checkpoints/RUN/best_model -> outputs/fullval/RUN.json"
 
 build:
 	docker build . -t '$(IMAGE_NAME)':$(TAG_NAME) --force-rm \
@@ -113,3 +115,14 @@ train-drivelm-64:
 
 test:
 	$(call run_docker, "pytest tests/ -v")
+
+# Unified trainer. Example (inside tmux):
+#   make train GPU_ID=0 RUN=grid8_none_s42 ARGS="--grid 8 --cot none --seed 42"
+# After an interruption, the same command with ARGS="... --resume" continues the run.
+RUN  ?= dev
+ARGS ?=
+train:
+	$(call run_docker, "python scripts/train.py --output-dir checkpoints/$(RUN) $(ARGS) 2>&1 | tee -a checkpoints/$(RUN).log", _$(RUN))
+
+eval:
+	$(call run_docker, "mkdir -p outputs/fullval && python scripts/evaluate_nuscenes_qa.py --checkpoint checkpoints/$(RUN)/best_model --report-path outputs/fullval/$(RUN).json $(ARGS) 2>&1 | tee outputs/fullval/$(RUN).log", _eval_$(RUN))

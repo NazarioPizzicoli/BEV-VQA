@@ -18,6 +18,7 @@ import math
 import re
 from typing import Dict, Iterable, List, Optional, Sequence
 
+from bev_vqa.constants import COT_SYSTEM_PROMPT, VQA_SYSTEM_PROMPT
 from bev_vqa.utils.nuscenes_gt import DETECTION_CLASSES
 
 SCENE_OPEN, SCENE_CLOSE = "<scene>", "</scene>"
@@ -133,3 +134,25 @@ __all__ = [
     "DETECTION_CLASSES", "CLASS_NAMES", "STATUS_WORDS", "compact_objects", "classes_in_question",
     "format_scene", "format_target", "parse_scene", "SCENE_OPEN", "SCENE_CLOSE", "ANSWER_PREFIX",
 ]
+
+
+COT_MODES = ("none", "relevant", "all")
+
+
+def system_prompt_for(cot_mode: str) -> str:
+    """System prompt shared by training and evaluation for a given target format."""
+    if cot_mode not in COT_MODES:
+        raise ValueError(f"cot_mode must be one of {COT_MODES}, got {cot_mode!r}")
+    return VQA_SYSTEM_PROMPT if cot_mode == "none" else COT_SYSTEM_PROMPT
+
+
+def build_target(rows: Sequence[Sequence], question: str, answer: str, cot_mode: str, max_objects: int = 20) -> str:
+    """Training target text: the bare answer, or scene block + 'Answer: <answer>'."""
+    if cot_mode == "none":
+        return str(answer)
+    return format_target(format_scene(rows, question, cot_mode, max_objects), str(answer))
+
+
+def gt_scene_objects(rows: Sequence[Sequence], question: str, cot_mode: str, max_objects: int = 20) -> List[Dict]:
+    """The objects the target scene block lists, parsed back (same rounding as a prediction)."""
+    return parse_scene(format_scene(rows, question, cot_mode, max_objects))

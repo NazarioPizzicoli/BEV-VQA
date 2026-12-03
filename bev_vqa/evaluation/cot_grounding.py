@@ -93,3 +93,18 @@ class GroundingScorer:
         out["count_mae_per_class"] = {c: round(v / max(self.count_n, 1), 3) for c, v in self.count_abs_err.items()}
         out["status_accuracy_of_matched"] = round(self.status_correct / self.status_total, 4) if self.status_total else None
         return out
+
+
+def score_records(records: Sequence[Dict], scenes: Dict[str, List], cot_mode: str, max_objects: int = 20) -> Dict:
+    """Grounding metrics of generated scene blocks against the GT block of each question.
+
+    The GT is always the question's own sample, so with a shuffled BEV map the score
+    shows how much the listed objects come from the map.
+    """
+    from bev_vqa.data.spatial_cot import gt_scene_objects, parse_scene
+
+    scorer = GroundingScorer()
+    for r in records:
+        gt = gt_scene_objects(scenes.get(r["sample_token"], []), r["question"], cot_mode, max_objects)
+        scorer.add(parse_scene(r["generated"]), gt)
+    return scorer.summary()

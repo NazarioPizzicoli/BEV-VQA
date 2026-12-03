@@ -104,6 +104,11 @@ def derangement_map(sample_tokens: Iterable[str], seed: int) -> Dict[str, str]:
 # Answer handling
 # ----------------------------------------------------------------------------------------
 
+def default_max_new_tokens(cot_mode: str) -> int:
+    """Answer-only models need a few tokens; a scene block of 20 objects needs ~200."""
+    return 16 if cot_mode == "none" else 320
+
+
 def extract_answer(generated: str) -> str:
     """Returns the final answer: text after the last 'Answer:' marker, else the whole text."""
     if ANSWER_MARKER in generated:
@@ -253,6 +258,16 @@ def evaluate_nuscenes_qa(args) -> Dict:
     model = BEVVLM.from_checkpoint(args.checkpoint, device=device, llm_name_or_path=getattr(args, "llm_path", None))
     tokenizer = model.tokenizer
 
+    from bev_vqa.data.spatial_cot import system_prompt_for
+
+    cot_mode = getattr(model.config, "cot_mode", "none")
+    system_prompt = system_prompt_for(cot_mode)
+    max_new_tokens = args.max_new_tokens or default_max_new_tokens(cot_mode)
+    scenes = None
+    if cot_mode != "none" and getattr(args, "spatial_scenes", None):
+        with open(args.spatial_scenes) as f:
+            scenes = json.load(f)["scenes"]
+
     questions = load_qa_data(args.nuscenes_val_json, Path(args.bev_dir))
     is_subset = bool(getattr(args, "subset_per_cat", 0))
     if is_subset:
@@ -267,7 +282,7 @@ def evaluate_nuscenes_qa(args) -> Dict:
         records = generate_answers(
             model, tokenizer, questions, Path(args.bev_dir), device,
             bev_mode=mode, shuffle_map=shuffle_map, batch_size=args.batch_size,
-            max_new_tokens=args.max_new_tokens, desc=f"NuScenes-QA [{mode}]",
+            max_new_tokens=max_new_tokens, system_prompt=system_prompt, desc=f"NuScenes-QA [{mode}]",
         )
         overall, per_cat, counts = accuracy_table(records)
         results[mode] = {
@@ -276,6 +291,11 @@ def evaluate_nuscenes_qa(args) -> Dict:
             "category_counts": counts,
             "seconds": round(time.time() - t0, 1),
         }
+        if scenes is not None:
+            from bev_vqa.evaluation.cot_grounding import score_records
+
+            results[mode]["cot_grounding"] = score_records(records, scenes, cot_mode, model.config.cot_max_objects)
+            results[mode]["answers_without_marker"] = sum(ANSWER_MARKER not in r["generated"] for r in records)
         all_records[mode] = records
 
     print_nuscenes_results(results, len(questions))
@@ -303,7 +323,8 @@ def evaluate_nuscenes_qa(args) -> Dict:
         "is_quick_subset": is_subset,
         "seed": args.seed,
         "metric": "exact_match_after_normalize_answer",
-        "max_new_tokens": args.max_new_tokens,
+        "cot_mode": cot_mode,
+        "max_new_tokens": max_new_tokens,
         "results": results,
         "grounding_gaps": gaps,
         "published_baselines": {"source": BASELINE_SOURCE, "values": PUBLISHED_BASELINES},
