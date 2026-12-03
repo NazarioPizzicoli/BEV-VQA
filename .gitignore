@@ -68,3 +68,7 @@ to-do.md
 # Temporary inference debug outputs except the demo image
 outputs/inference/*.png
 !outputs/inference/cbfd955556f24d8e850a3cbfb5c5acc7_20260915_124925.png
+
+# Per-question predictions are large (~60 MB each); the JSON reports are committed.
+outputs/**/*.predictions.jsonl
+outputs/**/*.log

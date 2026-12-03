@@ -1,0 +1,168 @@
+{
+  "benchmark": "nuscenes_qa",
+  "checkpoint": "checkpoints/sota_nuscenes_64tokens/best_model",
+  "model_config": {
+    "llm_name_or_path": "Qwen/Qwen2.5-3B-Instruct",
+    "projector_config": {
+      "in_channels": 128,
+      "num_tokens": 64,
+      "projector_output_size": 2048,
+      "arch_type": "multiscale_peak",
+      "pos_embed_type": "2d_polar_metric",
+      "hidden_channels": 256,
+      "num_conv_layers": 4,
+      "use_dual_pooling": false,
+      "spatial_shape": [
+        8,
+        8
+      ],
+      "use_l2_pooling": false,
+      "l2_pooling_gamma": 1.0,
+      "l2_pooling_learnable": false,
+      "num_sparse_tokens": 8
+    },
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "down_proj",
+      "gate_proj",
+      "k_proj",
+      "o_proj",
+      "q_proj",
+      "up_proj",
+      "v_proj"
+    ],
+    "bev_token": "<|bev|>",
+    "llm_dtype": "float16"
+  },
+  "eval_json": "/media/nazario.pizzicoli/Datos1/vqa_datasets/unified/nuscenes_qa_official_val.json",
+  "num_questions": 83337,
+  "is_quick_subset": false,
+  "seed": 42,
+  "metric": "exact_match_after_normalize_answer",
+  "max_new_tokens": 16,
+  "results": {
+    "real": {
+      "overall_accuracy": 47.02,
+      "category_accuracies": {
+        "exist": 75.22,
+        "object": 33.19,
+        "status": 29.84,
+        "count": 17.16,
+        "comparison": 66.1
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 4100.4
+    },
+    "shuffle": {
+      "overall_accuracy": 47.06,
+      "category_accuracies": {
+        "exist": 75.24,
+        "object": 33.19,
+        "status": 29.85,
+        "count": 17.33,
+        "comparison": 66.06
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 4505.3
+    },
+    "blind": {
+      "overall_accuracy": 47.05,
+      "category_accuracies": {
+        "exist": 75.21,
+        "object": 33.19,
+        "status": 29.87,
+        "count": 17.25,
+        "comparison": 66.14
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 3994.1
+    }
+  },
+  "grounding_gaps": {
+    "real_minus_shuffle": {
+      "overall": -0.04,
+      "per_category": {
+        "exist": -0.02,
+        "count": -0.17,
+        "object": 0.0,
+        "status": -0.01,
+        "comparison": 0.04
+      }
+    },
+    "real_minus_blind": {
+      "overall": -0.03,
+      "per_category": {
+        "exist": 0.01,
+        "count": -0.09,
+        "object": 0.0,
+        "status": -0.03,
+        "comparison": -0.04
+      }
+    }
+  },
+  "published_baselines": {
+    "source": "GridDriver, arXiv:2611.21924, Table IV (full nuScenes-QA val, 83,337 questions)",
+    "values": {
+      "OpenDriveVLA-0.5B": {
+        "overall": 58.4,
+        "exist": 83.9,
+        "object": 50.2,
+        "status": 57.0,
+        "count": 22.0,
+        "comparison": 68.4
+      },
+      "OpenDriveVLA-3B": {
+        "overall": 58.5,
+        "exist": 84.0,
+        "object": 50.3,
+        "status": 56.9,
+        "count": 22.3,
+        "comparison": 68.5
+      },
+      "DriveIK-0.5B": {
+        "overall": 56.4,
+        "exist": 83.7,
+        "object": 47.1,
+        "status": 52.8,
+        "count": 19.5,
+        "comparison": 67.3
+      },
+      "DrivePI": {
+        "overall": 60.7,
+        "exist": 85.3,
+        "object": 57.5,
+        "status": 59.1,
+        "count": 22.4,
+        "comparison": 68.3
+      },
+      "GridDriver": {
+        "overall": 57.6,
+        "exist": 83.3,
+        "object": 51.4,
+        "status": 54.6,
+        "count": 20.6,
+        "comparison": 66.9
+      }
+    }
+  }
+}

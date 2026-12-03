@@ -1,0 +1,169 @@
+{
+  "benchmark": "nuscenes_qa",
+  "checkpoint": "checkpoints/ablation_pos_embed/2d_polar_metric/nuscenes_qa/best_model",
+  "model_config": {
+    "llm_name_or_path": "Qwen/Qwen2.5-3B-Instruct",
+    "projector_config": {
+      "in_channels": 128,
+      "num_tokens": 32,
+      "projector_output_size": 2048,
+      "arch_type": "multiscale_peak",
+      "pos_embed_type": "2d_polar_metric",
+      "hidden_channels": 256,
+      "num_conv_layers": 4,
+      "use_dual_pooling": false,
+      "spatial_shape": [
+        8,
+        4
+      ],
+      "use_l2_pooling": false,
+      "l2_pooling_gamma": 1.0,
+      "l2_pooling_learnable": false,
+      "num_sparse_tokens": 8
+    },
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "down_proj",
+      "gate_proj",
+      "k_proj",
+      "o_proj",
+      "q_proj",
+      "up_proj",
+      "v_proj"
+    ],
+    "bev_token": "<|bev|>",
+    "llm_dtype": "float16"
+  },
+  "eval_json": "/media/nazario.pizzicoli/Datos1/vqa_datasets/unified/nuscenes_qa_official_val.json",
+  "num_questions": 83337,
+  "is_quick_subset": false,
+  "seed": 42,
+  "metric": "exact_match_after_normalize_answer",
+  "cot_mode": "none",
+  "max_new_tokens": 16,
+  "results": {
+    "real": {
+      "overall_accuracy": 46.51,
+      "category_accuracies": {
+        "exist": 73.48,
+        "object": 33.31,
+        "status": 30.0,
+        "count": 17.16,
+        "comparison": 65.84
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 3928.3
+    },
+    "shuffle": {
+      "overall_accuracy": 46.53,
+      "category_accuracies": {
+        "exist": 73.48,
+        "object": 33.31,
+        "status": 30.01,
+        "count": 17.22,
+        "comparison": 65.87
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 3925.8
+    },
+    "blind": {
+      "overall_accuracy": 46.54,
+      "category_accuracies": {
+        "exist": 73.52,
+        "object": 33.31,
+        "status": 30.0,
+        "count": 17.21,
+        "comparison": 65.87
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 3417.8
+    }
+  },
+  "grounding_gaps": {
+    "real_minus_shuffle": {
+      "overall": -0.02,
+      "per_category": {
+        "exist": 0.0,
+        "count": -0.06,
+        "object": 0.0,
+        "status": -0.01,
+        "comparison": -0.03
+      }
+    },
+    "real_minus_blind": {
+      "overall": -0.03,
+      "per_category": {
+        "exist": -0.04,
+        "count": -0.05,
+        "object": 0.0,
+        "status": 0.0,
+        "comparison": -0.03
+      }
+    }
+  },
+  "published_baselines": {
+    "source": "GridDriver, arXiv:2611.21924, Table IV (full nuScenes-QA val, 83,337 questions)",
+    "values": {
+      "OpenDriveVLA-0.5B": {
+        "overall": 58.4,
+        "exist": 83.9,
+        "object": 50.2,
+        "status": 57.0,
+        "count": 22.0,
+        "comparison": 68.4
+      },
+      "OpenDriveVLA-3B": {
+        "overall": 58.5,
+        "exist": 84.0,
+        "object": 50.3,
+        "status": 56.9,
+        "count": 22.3,
+        "comparison": 68.5
+      },
+      "DriveIK-0.5B": {
+        "overall": 56.4,
+        "exist": 83.7,
+        "object": 47.1,
+        "status": 52.8,
+        "count": 19.5,
+        "comparison": 67.3
+      },
+      "DrivePI": {
+        "overall": 60.7,
+        "exist": 85.3,
+        "object": 57.5,
+        "status": 59.1,
+        "count": 22.4,
+        "comparison": 68.3
+      },
+      "GridDriver": {
+        "overall": 57.6,
+        "exist": 83.3,
+        "object": 51.4,
+        "status": 54.6,
+        "count": 20.6,
+        "comparison": 66.9
+      }
+    }
+  }
+}
