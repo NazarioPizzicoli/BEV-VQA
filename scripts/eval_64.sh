@@ -7,9 +7,4 @@ echo "========================================================================"
 
 python scripts/evaluate_nuscenes_qa.py \
   --checkpoint checkpoints/sota_nuscenes_64tokens/best_model \
-  --arch-type multiscale_peak \
-  --pos-embed-type 2d_polar_metric \
-  --spatial-shape 8 8 \
-  --num-tokens 64 \
-  --balanced-samples-per-cat 20 \
-  --report-path outputs/nuscenes_qa_64tokens_eval_report.json
+  --report-path outputs/nuscenes_qa_64tokens_fullval_report.json

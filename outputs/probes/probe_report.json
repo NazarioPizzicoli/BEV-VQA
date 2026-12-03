@@ -1,0 +1,129 @@
+{
+  "bev_dir": "/media/nazario.pizzicoli/Datos1/dataset/bev_features",
+  "num_train_samples": 1500,
+  "num_val_samples": 750,
+  "val_samples_in_train_scenes": 0,
+  "assumed_range_m": 50.0,
+  "cell_size_m": 2.0,
+  "orientation": {
+    "best": "rot90x2",
+    "auc_by_transform": {
+      "rot90x0": 0.7172199869275628,
+      "rot90x1": 0.6922340884144952,
+      "rot90x2": 0.9508251337188743,
+      "rot90x3": 0.7017371296899991,
+      "transpose+rot90x0": 0.708527195608855,
+      "transpose+rot90x1": 0.7112963739079561,
+      "transpose+rot90x2": 0.7004581385258166,
+      "transpose+rot90x3": 0.754163335180151
+    }
+  },
+  "occupancy_probes": {
+    "any_object": {
+      "val_positives": 17368,
+      "auc": 0.9548,
+      "ap": 0.3768,
+      "prior_auc": 0.7414,
+      "prior_ap": 0.0251
+    },
+    "car": {
+      "val_positives": 7647,
+      "auc": 0.9745,
+      "ap": 0.3944,
+      "prior_auc": 0.7032,
+      "prior_ap": 0.01
+    },
+    "truck": {
+      "val_positives": 1255,
+      "auc": 0.9777,
+      "ap": 0.1394,
+      "prior_auc": 0.6095,
+      "prior_ap": 0.001
+    },
+    "bus": {
+      "val_positives": 304,
+      "auc": 0.9853,
+      "ap": 0.1403,
+      "prior_auc": 0.5424,
+      "prior_ap": 0.0003
+    },
+    "trailer": {
+      "val_positives": 273,
+      "auc": 0.9869,
+      "ap": 0.0375,
+      "prior_auc": 0.5428,
+      "prior_ap": 0.0002
+    },
+    "construction_vehicle": {
+      "val_positives": 207,
+      "auc": 0.9332,
+      "ap": 0.0905,
+      "prior_auc": 0.5447,
+      "prior_ap": 0.0001
+    },
+    "pedestrian": {
+      "val_positives": 3307,
+      "auc": 0.9719,
+      "ap": 0.4171,
+      "prior_auc": 0.7413,
+      "prior_ap": 0.0045
+    },
+    "motorcycle": {
+      "val_positives": 245,
+      "auc": 0.9579,
+      "ap": 0.2678,
+      "prior_auc": 0.5904,
+      "prior_ap": 0.0002
+    },
+    "bicycle": {
+      "val_positives": 295,
+      "auc": 0.97,
+      "ap": 0.1496,
+      "prior_auc": 0.6359,
+      "prior_ap": 0.0003
+    },
+    "traffic_cone": {
+      "val_positives": 1446,
+      "auc": 0.9854,
+      "ap": 0.4764,
+      "prior_auc": 0.8075,
+      "prior_ap": 0.004
+    },
+    "barrier": {
+      "val_positives": 2560,
+      "auc": 0.9672,
+      "ap": 0.3942,
+      "prior_auc": 0.7935,
+      "prior_ap": 0.0063
+    }
+  },
+  "count_probe_r2": {
+    "car": 0.7342,
+    "truck": 0.6149,
+    "bus": 0.4171,
+    "trailer": 0.6653,
+    "construction_vehicle": 0.1321,
+    "pedestrian": 0.7905,
+    "motorcycle": 0.2838,
+    "bicycle": 0.3301,
+    "traffic_cone": 0.5928,
+    "barrier": 0.5965
+  },
+  "projector_collapse": {
+    "checkpoint": "checkpoints/sota_nuscenes_64tokens/best_model",
+    "num_scenes": 64,
+    "mean_pairwise_cosine_between_scenes": 0.7377,
+    "mean_relative_token_std_across_scenes": 0.5933,
+    "mean_distance_real_to_centroid": 183.168,
+    "distance_zero_bev_to_centroid": 219.766
+  },
+  "overlays": [
+    "outputs/probes/overlay_6918d5fa.png",
+    "outputs/probes/overlay_f4e02ed6.png",
+    "outputs/probes/overlay_68ecb243.png",
+    "outputs/probes/overlay_07fad910.png",
+    "outputs/probes/overlay_e6082479.png",
+    "outputs/probes/overlay_8d482af3.png"
+  ],
+  "seed": 42
+}

@@ -9,10 +9,13 @@ from .drivelm_nlg import (
 )
 from .nuscenes_qa import (
     PUBLISHED_BASELINES,
+    derangement_map,
     evaluate_nuscenes_qa,
+    extract_answer,
+    generate_answers,
+    is_correct,
     load_qa_data,
     print_nuscenes_results,
-    run_nuscenes_evaluation,
 )
 
 __all__ = [
@@ -25,5 +28,8 @@ __all__ = [
     "print_drivelm_results",
     "print_nuscenes_results",
     "run_drivelm_evaluation",
-    "run_nuscenes_evaluation",
+    "generate_answers",
+    "derangement_map",
+    "extract_answer",
+    "is_correct",
 ]

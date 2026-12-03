@@ -43,6 +43,8 @@ class ProjectorConfig:
         l2_pooling_gamma (float): Salience exponent/temperature for L2 pooling.
         l2_pooling_learnable (bool): If True, makes gamma a learnable parameter.
         num_sparse_tokens (int): Number of sparse object tokens for hybrid_sparse (default: 8).
+        grid_patch_channels (int): Channels per cell before patch flattening (grid arch only).
+        bev_range_m (float): Half-extent of the BEV map in metres (grid arch metric PE).
     """
     in_channels: int = 128
     num_tokens: int = 32
@@ -57,6 +59,8 @@ class ProjectorConfig:
     l2_pooling_gamma: float = 1.0
     l2_pooling_learnable: bool = False
     num_sparse_tokens: int = 8
+    grid_patch_channels: int = 64
+    bev_range_m: float = 50.0
 
 
 def build_fourier_pe_1d(coords: torch.Tensor, dim: int) -> torch.Tensor:
@@ -460,6 +464,111 @@ class DeeperConvProjector(BaseProjector):
         return x
 
 
+# Orientation of GaussianCar features_fused, verified by linear probes against nuScenes GT
+# (scripts/probe_bev_features.py, rot90x2 = best of the 8 square symmetries):
+# row 0 is the far front (x = +range), column 0 is the far left (y = +range);
+# ego-frame x points forward, y to the left.
+def grid_cell_centers_ego(
+    num_rows: int, num_cols: int, src_rows: int, src_cols: int, pad_rows: int, pad_cols: int,
+    patch: int, range_m: float,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Ego-frame (x, y) centre in metres of every token of a patch grid.
+
+    The token grid is built from a src_rows x src_cols map (covering +-range_m) that was
+    padded by pad_rows/pad_cols cells before the start and cut into patch x patch blocks.
+    """
+    cell_r, cell_c = 2 * range_m / src_rows, 2 * range_m / src_cols
+    rows = (torch.arange(num_rows) * patch - pad_rows + patch / 2.0) * cell_r
+    cols = (torch.arange(num_cols) * patch - pad_cols + patch / 2.0) * cell_c
+    x = range_m - rows
+    y = range_m - cols
+    gx, gy = torch.meshgrid(x, y, indexing="ij")
+    return gx.flatten(), gy.flatten()
+
+
+class GridProjector(nn.Module):
+    """Dense grid tokenizer (GridDriver-style) with ego-frame metric positions.
+
+    Two stride-2 convolutions bring the 200x200 BEV map to 50x50 (2 m cells, as fine
+    as the linear probes show objects to be decodable). A 1x1 conv reduces channels,
+    the map is padded symmetrically and cut into non-overlapping patch x patch blocks
+    so that it yields exactly S_h x S_w tokens; each flattened block goes through a
+    two-layer MLP into the LLM embedding space.
+
+    pos_embed_type:
+      "2d_ego_metric": Fourier features of the token's ego-frame (x, y) and (range,
+        bearing), mapped by a zero-initialised linear layer and added to the tokens.
+      "1d_learned": a learned embedding per token.
+    """
+
+    def __init__(self, config: ProjectorConfig) -> None:
+        super().__init__()
+        self.config = config
+        self.requires_text = False
+        if config.spatial_shape is None:
+            config.spatial_shape = get_spatial_pool_shape(config.num_tokens)
+        self.pool_shape = tuple(int(v) for v in config.spatial_shape)
+        self.num_tokens = self.pool_shape[0] * self.pool_shape[1]
+        config.num_tokens = self.num_tokens
+        self.register_buffer("pool_shape_tensor", torch.tensor(self.pool_shape, dtype=torch.long), persistent=True)
+
+        hid, cp, d = config.hidden_channels, config.grid_patch_channels, config.projector_output_size
+        self.stem = nn.Sequential(
+            nn.Conv2d(config.in_channels, hid, 3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(hid), nn.GELU(),
+            nn.Conv2d(hid, hid, 3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(hid), nn.GELU(),
+            nn.Conv2d(hid, cp, 1),
+        )
+        self.stem_size = 50  # 200 -> 100 -> 50
+        sh, sw = self.pool_shape
+        self.patch = max(math.ceil(self.stem_size / sh), math.ceil(self.stem_size / sw))
+        pad_h, pad_w = self.patch * sh - self.stem_size, self.patch * sw - self.stem_size
+        if pad_h < 0 or pad_w < 0:
+            raise ValueError(f"spatial_shape {self.pool_shape} needs more than {self.stem_size} cells per side")
+        self.pad = (pad_w // 2, pad_w - pad_w // 2, pad_h // 2, pad_h - pad_h // 2)  # left, right, top, bottom
+        self.cell_norm = nn.LayerNorm(cp * self.patch * self.patch)
+        self.mlp = nn.Sequential(
+            nn.Linear(cp * self.patch * self.patch, d), nn.GELU(), nn.Linear(d, d),
+        )
+        self.out_norm = nn.LayerNorm(d)
+
+        self.pos_embed_type = config.pos_embed_type.lower()
+        if self.pos_embed_type == "2d_ego_metric":
+            x, y = grid_cell_centers_ego(sh, sw, self.stem_size, self.stem_size, self.pad[2], self.pad[0],
+                                         self.patch, config.bev_range_m)
+            r = torch.sqrt(x ** 2 + y ** 2) / (config.bev_range_m * math.sqrt(2.0))
+            theta = torch.atan2(y, x) / math.pi
+            n = 32
+            fourier = torch.cat([
+                build_fourier_pe_1d(x / config.bev_range_m, n), build_fourier_pe_1d(y / config.bev_range_m, n),
+                build_fourier_pe_1d(r, n), build_fourier_pe_1d(theta, n),
+            ], dim=-1).unsqueeze(0)
+            self.register_buffer("metric_pe", fourier, persistent=True)
+            self.register_buffer("token_xy", torch.stack([x, y], dim=-1), persistent=True)
+            self.pe_proj = nn.Linear(fourier.shape[-1], d)
+            nn.init.zeros_(self.pe_proj.weight)
+            nn.init.zeros_(self.pe_proj.bias)
+        elif self.pos_embed_type == "1d_learned":
+            self.pos_embed = nn.Parameter(torch.zeros(1, self.num_tokens, d))
+            nn.init.normal_(self.pos_embed, std=0.02)
+        else:
+            raise ValueError(f"grid projector supports pos_embed_type '2d_ego_metric' or '1d_learned', got {config.pos_embed_type}")
+
+    def forward(self, bev: torch.Tensor, **kwargs) -> torch.Tensor:
+        x = self.stem(bev)                                   # [B, cp, 50, 50]
+        x = F.pad(x, self.pad)                               # [B, cp, k*Sh, k*Sw]
+        B, C = x.shape[:2]
+        sh, sw, k = self.pool_shape[0], self.pool_shape[1], self.patch
+        x = x.view(B, C, sh, k, sw, k).permute(0, 2, 4, 1, 3, 5).reshape(B, sh * sw, C * k * k)
+        x = self.mlp(self.cell_norm(x))
+        if self.pos_embed_type == "2d_ego_metric":
+            x = x + self.pe_proj(self.metric_pe)
+        else:
+            x = x + self.pos_embed
+        return self.out_norm(x)
+
+
 def build_projector(config: ProjectorConfig) -> nn.Module:
     """Factory function instantiating the requested projector architecture."""
     arch = getattr(config, "arch_type", "dual_pooling").lower()
@@ -473,6 +582,8 @@ def build_projector(config: ProjectorConfig) -> nn.Module:
         return QuestionAwareProjector(config)
     elif arch == "deeper_conv":
         return DeeperConvProjector(config)
+    elif arch == "grid":
+        return GridProjector(config)
     else:
         raise ValueError(f"Unknown projector arch_type: {arch}. Choose from: "
-                         f"['dual_pooling', 'multiscale_peak', 'hybrid_sparse', 'question_aware', 'deeper_conv']")
+                         f"['grid', 'dual_pooling', 'multiscale_peak', 'hybrid_sparse', 'question_aware', 'deeper_conv']")

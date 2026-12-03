@@ -10,7 +10,8 @@ import nltk
 import torch
 from tqdm import tqdm
 
-from bev_vqa.constants import BEV_TOKEN, DRIVELM_SYSTEM_PROMPT, Colors
+from bev_vqa.constants import DRIVELM_SYSTEM_PROMPT, Colors
+from bev_vqa.data.dataset import build_chat_prompt
 from bev_vqa.training.metrics import compute_nlg_metrics
 from bev_vqa.utils.io import load_bev_features
 
@@ -128,12 +129,7 @@ def run_drivelm_evaluation(
             if bev is None:
                 continue
 
-            bev_placeholder = BEV_TOKEN * num_tokens
-            messages = [
-                {"role": "system", "content": DRIVELM_SYSTEM_PROMPT},
-                {"role": "user", "content": f"{bev_placeholder}\n{q}"}
-            ]
-            prompt_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+            prompt_text = build_chat_prompt(tokenizer, DRIVELM_SYSTEM_PROMPT, q, num_tokens)
             tokens = tokenizer(prompt_text, return_tensors="pt", add_special_tokens=False).to(device)
 
             gen_ids = model.generate(
@@ -167,12 +163,12 @@ def run_drivelm_evaluation(
 
             del bev, gen_ids
 
-    overall_metrics = compute_nlg_metrics(references, hypotheses)
+    overall_metrics = compute_nlg_metrics(predictions=hypotheses, references=references)
     
     category_metrics = {}
     for cat in ["perception", "prediction", "planning", "behavior"]:
         if cat in cat_refs and len(cat_refs[cat]) > 0:
-            category_metrics[cat] = compute_nlg_metrics(cat_refs[cat], cat_hyps[cat])
+            category_metrics[cat] = compute_nlg_metrics(predictions=cat_hyps[cat], references=cat_refs[cat])
 
     return overall_metrics, category_metrics, sample_previews, all_predictions
 
@@ -217,9 +213,7 @@ def evaluate_drivelm_nlg(args) -> Dict:
     import time
     from pathlib import Path
     import json
-    from bev_vqa.data.dataset import build_tokenizer
-    from bev_vqa.models.vlm import BEVVLM, BEVVLMConfig
-    from bev_vqa.models.projector import ProjectorConfig
+    from bev_vqa.models.vlm import BEVVLM
     from bev_vqa.utils.seed import set_seed
 
     ensure_nltk_resources()
@@ -229,28 +223,9 @@ def evaluate_drivelm_nlg(args) -> Dict:
     bev_base = Path(args.bev_dir)
     bev_dirs = [bev_base / "val", bev_base / "train"]
 
-    spatial_shape = tuple(args.spatial_shape) if getattr(args, "spatial_shape", None) is not None else None
-    num_tokens = (spatial_shape[0] * spatial_shape[1]) if spatial_shape is not None else args.num_tokens
-
-    tokenizer = build_tokenizer(args.llm_path)
-    cfg = BEVVLMConfig(
-        llm_name_or_path=args.llm_path,
-        projector_config=ProjectorConfig(
-            arch_type=args.arch_type,
-            num_tokens=num_tokens,
-            spatial_shape=spatial_shape,
-            use_dual_pooling=getattr(args, "use_dual_pooling", False),
-            use_l2_pooling=getattr(args, "use_l2_pooling", False),
-            l2_pooling_gamma=getattr(args, "l2_pooling_gamma", 1.0),
-            l2_pooling_learnable=getattr(args, "l2_pooling_learnable", False),
-            pos_embed_type=getattr(args, "pos_embed_type", "1d_learned"),
-        ),
-        lora_r=args.lora_r,
-        lora_alpha=args.lora_alpha,
-    )
-    model = BEVVLM(cfg, tokenizer).to(device)
-    model.projector.float()
-    model.load_checkpoint(args.checkpoint)
+    model = BEVVLM.from_checkpoint(args.checkpoint, device=device, llm_name_or_path=getattr(args, "llm_path", None))
+    tokenizer = model.tokenizer
+    num_tokens = model.config.projector_config.num_tokens
 
     eval_items = load_drivelm_data(args.drivelm_val_json, bev_dirs, max_samples=args.num_samples, seed=args.seed)
 
@@ -264,6 +239,8 @@ def evaluate_drivelm_nlg(args) -> Dict:
 
     report = {
         "checkpoint": args.checkpoint,
+        "model_config": model.config.to_dict(),
+        "seed": args.seed,
         "num_evaluated": len(eval_items),
         "overall_metrics": overall,
         "category_metrics": cat_metrics,

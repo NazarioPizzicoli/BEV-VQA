@@ -189,9 +189,6 @@ def main():
                 if bench == "nuscenes_qa":
                     cmd = [
                         py_exec, "scripts/train_sota_nuscenes_boost.py",
-                        "--arch-type", "multiscale_peak",
-                        "--pos-embed-type", pe_type,
-                        "--spatial-shape", "8", "4",
                         "--stage1-projector", args.stage1_projector,
                         "--output-dir", str(ckpt_dir),
                         "--report-path", str(rep_path),
@@ -200,9 +197,6 @@ def main():
                 else:  # drivelm
                     cmd = [
                         py_exec, "scripts/train_sota_drivelm_v2.py",
-                        "--arch-type", "multiscale_peak",
-                        "--pos-embed-type", pe_type,
-                        "--spatial-shape", "8", "4",
                         "--stage1-projector", args.stage1_projector,
                         "--output-dir", str(ckpt_dir),
                         "--report-path", str(rep_path),
@@ -224,18 +218,12 @@ def main():
                     eval_cmd = [
                         py_exec, "scripts/evaluate_nuscenes_qa.py",
                         "--checkpoint", str(best_model_path),
-                        "--arch-type", "multiscale_peak",
-                        "--pos-embed-type", pe_type,
-                        "--spatial-shape", "8", "4",
                         "--report-path", str(eval_rep_path),
                     ]
                 else:
                     eval_cmd = [
                         py_exec, "scripts/evaluate_drivelm_nlg.py",
                         "--checkpoint", str(best_model_path),
-                        "--arch-type", "multiscale_peak",
-                        "--pos-embed-type", pe_type,
-                        "--spatial-shape", "8", "4",
                         "--report-path", str(eval_rep_path),
                     ]
 

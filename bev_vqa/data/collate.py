@@ -70,7 +70,7 @@ def collate_eval(batch: List[Dict[str, Any]], pad_id: int) -> Dict[str, Any]:
         Dict[str, Any]: Batched tensors and metadata.
     """
     prompt_ids = [item["prompt_ids"].flip(dims=[0]) for item in batch]
-    attention_mask = [item["attention_mask"].flip(dims=[0]) for item in batch]
+    attention_mask = [item.get("prompt_attention_mask", item["attention_mask"]).flip(dims=[0]) for item in batch]
     
     # Left-pad by right-padding reversed sequences then reversing again
     prompt_ids_padded = pad_sequence(prompt_ids, batch_first=True, padding_value=pad_id).flip(dims=[1])

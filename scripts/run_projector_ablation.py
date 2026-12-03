@@ -182,16 +182,12 @@ def main():
                     eval_cmd = [
                         py_exec, "scripts/evaluate_nuscenes_qa.py",
                         "--checkpoint", str(best_model_path),
-                        "--arch-type", arch,
-                        "--spatial-shape", "8", "4",
                         "--report-path", str(eval_rep_path),
                     ]
                 else:
                     eval_cmd = [
                         py_exec, "scripts/evaluate_drivelm_nlg.py",
                         "--checkpoint", str(best_model_path),
-                        "--arch-type", arch,
-                        "--spatial-shape", "8", "4",
                         "--report-path", str(eval_rep_path),
                     ]
                 eval_success = run_command(eval_cmd, f"Evaluating {arch} on {bench}")

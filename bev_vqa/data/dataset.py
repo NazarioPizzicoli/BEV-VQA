@@ -35,6 +35,26 @@ def build_tokenizer(llm_name: str) -> PreTrainedTokenizer:
     tokenizer.add_special_tokens({"additional_special_tokens": [BEV_TOKEN]})
     return tokenizer
 
+def build_chat_prompt(
+    tokenizer: PreTrainedTokenizer,
+    system_prompt: str,
+    user_text: str,
+    num_bev_tokens: int,
+) -> str:
+    """Builds the chat-template prompt shared by training and evaluation.
+
+    The user turn starts with num_bev_tokens copies of the <|bev|> placeholder, which
+    BEVVLM.prepare_multimodal_inputs replaces with the projector's visual tokens.
+    Training and evaluation must use this same function so their prompts are identical.
+    """
+    bev_placeholder = BEV_TOKEN * num_bev_tokens
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": f"{bev_placeholder}\n{user_text}"},
+    ]
+    return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+
+
 class BaseBEVDataset(Dataset):
     """Base dataset for BEV-VQA."""
     
@@ -182,21 +202,14 @@ class BaseBEVDataset(Dataset):
         Returns:
             Dict[str, Any]: A dictionary containing the prepared tokenized inputs.
         """
-        bev_placeholder = BEV_TOKEN * self.num_bev_tokens if self.load_bev else ""
-        
-        # Structure prompt with chat template
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"{bev_placeholder}\n{user_text}"}
-        ]
-        
-        prompt = self.tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
+        prompt = build_chat_prompt(
+            self.tokenizer, system_prompt, user_text, self.num_bev_tokens if self.load_bev else 0
         )
         
         tokenized_prompt = self.tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
         result = {
             "prompt_ids": tokenized_prompt.input_ids[0],
+            "prompt_attention_mask": tokenized_prompt.attention_mask[0],
             "attention_mask": tokenized_prompt.attention_mask[0],
         }
 

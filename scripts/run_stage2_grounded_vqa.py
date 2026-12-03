@@ -688,7 +688,7 @@ def main():
     if (output_dir / "best_model").exists():
         model.load_checkpoint(str(output_dir / "best_model"))
     elif (output_dir / "best_model_phase1").exists():
-        model.load_checkpoint(str(output_dir / "best_model_phase1"))
+        model.load_checkpoint(str(output_dir / "best_model_phase1"), strict=False)
 
     final_eval = evaluate_vqa_accuracy(model, tokenizer, nuscenes_val, device, max_samples=250)
     final_contrast = evaluate_contrastive_pairs(model, tokenizer, contrast_pairs, val_dataset=nuscenes_val, device=device)

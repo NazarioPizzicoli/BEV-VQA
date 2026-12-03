@@ -87,7 +87,7 @@ def main():
   {BOLD}QUICK WORKFLOWS:{RESET}
     {CYAN}interactive{RESET}      python scripts/inference_interactive.py --random --terminal-viz
     {CYAN}eval-drivelm{RESET}     python scripts/evaluate_drivelm_nlg.py --llm-judge --judge-samples 100
-    {CYAN}eval-nuscenes{RESET}    python scripts/evaluate_nuscenes_qa.py --balanced-samples-per-cat 20
+    {CYAN}eval-nuscenes{RESET}    python scripts/evaluate_nuscenes_qa.py --checkpoint <dir>
     {CYAN}run tests{RESET}        pytest tests/
 {DIM}  ─────────────────────────────────────────────────────────────────────────────{RESET}
 """

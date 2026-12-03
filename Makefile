@@ -89,10 +89,10 @@ eval-drivelm:
 	$(call run_docker, "python scripts/evaluate_drivelm_nlg.py --checkpoint checkpoints/ablation_pos_embed/2d_polar_metric/drivelm/best_model --num-samples 100")
 
 eval-drivelm-64:
-	$(call run_docker, "python scripts/evaluate_drivelm_nlg.py --checkpoint checkpoints/sota_drivelm_64tokens/best_model --arch-type multiscale_peak --pos-embed-type 2d_polar_metric --spatial-shape 8 8 --num-tokens 64 --num-samples 200 --report-path outputs/drivelm_64tokens_eval_report.json")
+	$(call run_docker, "python scripts/evaluate_drivelm_nlg.py --checkpoint checkpoints/sota_drivelm_64tokens/best_model --num-samples 200 --report-path outputs/drivelm_64tokens_eval_report.json")
 
 eval-nuscenes:
-	$(call run_docker, "python scripts/evaluate_nuscenes_qa.py --checkpoint checkpoints/ablation_pos_embed/2d_polar_metric/nuscenes_qa/best_model --balanced-samples-per-cat 20")
+	$(call run_docker, "python scripts/evaluate_nuscenes_qa.py --checkpoint checkpoints/ablation_pos_embed/2d_polar_metric/nuscenes_qa/best_model --report-path outputs/nuscenes_qa_32tokens_fullval_report.json")
 
 eval-nuscenes-64:
 	$(call run_docker, "bash scripts/eval_64.sh")

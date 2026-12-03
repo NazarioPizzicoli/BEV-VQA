@@ -1,0 +1,135 @@
+"""Spatial chain-of-thought: a metric, verifiable scene read-out before the answer.
+
+Target text produced for training (ego frame: x forward, y left, metres, rounded):
+
+    <scene>
+    car 12 -4 moving
+    pedestrian 5 2 standing
+    traffic cone 8 1
+    </scene>
+    Answer: 2
+
+The scene block is generated from nuScenes GT, so at test time the generated block can
+be parsed back and scored against GT (object F1, position error, count error). The
+same module formats (for training) and parses (for evaluation), so both always agree.
+"""
+
+import math
+import re
+from typing import Dict, Iterable, List, Optional, Sequence
+
+from bev_vqa.utils.nuscenes_gt import DETECTION_CLASSES
+
+SCENE_OPEN, SCENE_CLOSE = "<scene>", "</scene>"
+ANSWER_PREFIX = "Answer: "
+
+# Surface names (as used in NuScenes-QA questions) and their plural forms.
+CLASS_NAMES = {
+    "car": "car", "truck": "truck", "bus": "bus", "trailer": "trailer",
+    "construction_vehicle": "construction vehicle", "pedestrian": "pedestrian",
+    "motorcycle": "motorcycle", "bicycle": "bicycle", "traffic_cone": "traffic cone", "barrier": "barrier",
+}
+NAME_TO_CLASS = {v: k for k, v in CLASS_NAMES.items()}
+_PLURALS = {
+    "car": ["car", "cars"], "truck": ["truck", "trucks"], "bus": ["bus", "buses"],
+    "trailer": ["trailer", "trailers"], "construction_vehicle": ["construction vehicle", "construction vehicles"],
+    "pedestrian": ["pedestrian", "pedestrians", "people", "person"], "motorcycle": ["motorcycle", "motorcycles"],
+    "bicycle": ["bicycle", "bicycles"], "traffic_cone": ["traffic cone", "traffic cones"],
+    "barrier": ["barrier", "barriers"],
+}
+_GENERIC_WORDS = ("thing", "things", "object", "objects")
+
+# nuScenes attribute -> short status word (vocabulary of NuScenes-QA status questions).
+STATUS_WORDS = {
+    "vehicle.moving": "moving", "vehicle.parked": "parked", "vehicle.stopped": "stopped",
+    "cycle.with_rider": "with rider", "cycle.without_rider": "without rider",
+    "pedestrian.moving": "moving", "pedestrian.standing": "standing",
+    "pedestrian.sitting_lying_down": "sitting",
+}
+
+_LINE_RE = re.compile(
+    r"^\s*(?P<name>" + "|".join(sorted(map(re.escape, NAME_TO_CLASS), key=len, reverse=True)) + r")"
+    r"\s+(?P<x>-?\d+(?:\.\d+)?)\s+(?P<y>-?\d+(?:\.\d+)?)(?:\s+(?P<status>.+?))?\s*$"
+)
+
+
+def compact_objects(objects: Iterable[Dict], range_m: float = 50.0, min_points: int = 1) -> List[List]:
+    """GT objects -> [[class, x, y, status_or_empty], ...] sorted by distance (stored per sample)."""
+    out = []
+    for o in objects:
+        if o.get("class") is None or abs(o["x"]) >= range_m or abs(o["y"]) >= range_m:
+            continue
+        if o.get("num_pts", 1) < min_points:
+            continue
+        status = next((STATUS_WORDS[a] for a in o.get("attributes", []) if a in STATUS_WORDS), "")
+        out.append([o["class"], round(o["x"], 1), round(o["y"], 1), status])
+    out.sort(key=lambda r: math.hypot(r[1], r[2]))
+    return out
+
+
+def classes_in_question(question: str) -> Optional[set]:
+    """Detection classes mentioned in a question; None if it is generic ('things', 'objects')."""
+    q = " " + question.lower().replace("-", " ") + " "
+    found = {cls for cls, forms in _PLURALS.items() if any(f" {f} " in q or f" {f}s " in q or f" {f}?" in q for f in forms)}
+    if not found or any(f" {w} " in q or f" {w}?" in q for w in _GENERIC_WORDS):
+        return None
+    return found
+
+
+def format_scene(
+    objects: Sequence[Sequence],
+    question: Optional[str] = None,
+    mode: str = "all",
+    max_objects: int = 20,
+    with_coords: bool = True,
+) -> str:
+    """Scene block for compact objects.
+
+    mode: "all" lists the nearest max_objects objects; "relevant" keeps only classes
+    named in the question (all classes if the question is generic).
+    with_coords=False drops positions (ablation: does the metric part matter?).
+    """
+    rows = list(objects)
+    if mode == "relevant" and question is not None:
+        wanted = classes_in_question(question)
+        if wanted is not None:
+            rows = [r for r in rows if r[0] in wanted]
+    elif mode != "all":
+        raise ValueError(f"unknown mode {mode}")
+    lines = []
+    for cls, x, y, status in rows[:max_objects]:
+        parts = [CLASS_NAMES[cls]]
+        if with_coords:
+            parts += [str(int(round(x))), str(int(round(y)))]
+        if status:
+            parts.append(status)
+        lines.append(" ".join(parts))
+    return SCENE_OPEN + "\n" + "\n".join(lines) + ("\n" if lines else "") + SCENE_CLOSE
+
+
+def format_target(scene_block: str, answer: str) -> str:
+    return f"{scene_block}\n{ANSWER_PREFIX}{answer}"
+
+
+def parse_scene(text: str) -> List[Dict]:
+    """Parses the scene block of generated text; malformed lines are skipped."""
+    if SCENE_OPEN in text:
+        text = text.split(SCENE_OPEN, 1)[1]
+    text = text.split(SCENE_CLOSE, 1)[0]
+    text = text.split(ANSWER_PREFIX.strip(), 1)[0]
+    objs = []
+    for line in text.splitlines():
+        m = _LINE_RE.match(line)
+        if m:
+            objs.append({
+                "class": NAME_TO_CLASS[m.group("name")],
+                "x": float(m.group("x")), "y": float(m.group("y")),
+                "status": (m.group("status") or "").strip(),
+            })
+    return objs
+
+
+__all__ = [
+    "DETECTION_CLASSES", "CLASS_NAMES", "STATUS_WORDS", "compact_objects", "classes_in_question",
+    "format_scene", "format_target", "parse_scene", "SCENE_OPEN", "SCENE_CLOSE", "ANSWER_PREFIX",
+]

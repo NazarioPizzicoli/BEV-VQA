@@ -3,8 +3,9 @@ BEV-VLM model definition.
 Combines Projector, LLM (Qwen2.5-3B-Instruct) and LoRA.
 """
 
+import json
 import logging
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 
@@ -33,6 +34,7 @@ class BEVVLMConfig:
         lora_dropout (float): LoRA dropout probability.
         lora_target_modules (List[str]): List of modules to apply LoRA to.
         bev_token (str): Special token representing the BEV input.
+        llm_dtype (str): Weight dtype of the frozen LLM ("float16" or "bfloat16").
     """
     llm_name_or_path: str = "Qwen/Qwen2.5-3B-Instruct"
     projector_config: ProjectorConfig = field(default_factory=ProjectorConfig)
@@ -41,6 +43,22 @@ class BEVVLMConfig:
     lora_dropout: float = 0.05
     lora_target_modules: List[str] = field(default_factory=lambda: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     bev_token: str = BEV_TOKEN
+    llm_dtype: str = "float16"
+
+    def to_dict(self) -> Dict:
+        """Serializable representation, stored as config.json in every checkpoint."""
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict) -> "BEVVLMConfig":
+        data = dict(data)
+        proj = dict(data.pop("projector_config", {}))
+        if proj.get("spatial_shape") is not None:
+            proj["spatial_shape"] = tuple(proj["spatial_shape"])
+        return cls(projector_config=ProjectorConfig(**proj), **data)
+
+
+CONFIG_FILENAME = "config.json"
 
 
 class BEVVLM(nn.Module):
@@ -60,7 +78,7 @@ class BEVVLM(nn.Module):
         logger.info(f"Loading LLM from {config.llm_name_or_path}")
         self.llm = AutoModelForCausalLM.from_pretrained(
             config.llm_name_or_path,
-            torch_dtype=torch.float16,
+            torch_dtype=getattr(torch, config.llm_dtype),
         )
 
         # Ensure the projector output dimension matches d_llm
@@ -347,27 +365,45 @@ class BEVVLM(nn.Module):
         logger.info(f"Projector weights saved in: {save_path}")
 
     def load_projector(self, load_path: str, strict: bool = False) -> None:
-        """Loads only the projector weights with support for pos_embed interpolation and flexible weights.
-        
+        """Loads only the projector weights.
+
+        strict=True (used when loading a trained checkpoint): every key and shape must
+        match the current projector, including the token grid; any mismatch raises.
+        strict=False (used for warm-starting from Stage 1): pos_embed is bilinearly
+        interpolated to the new grid and missing/unexpected keys are only logged.
+
         Args:
             load_path (str): The path to load the projector weights from.
-            strict (bool, optional): Whether to strictly enforce that the keys in state_dict match. Defaults to False.
+            strict (bool, optional): Whether to require an exact match. Defaults to False.
         """
-        state_dict = torch.load(load_path, map_location="cpu")
+        state_dict = torch.load(load_path, map_location="cpu", weights_only=True)
+        ckpt_shape = state_dict.pop("pool_shape_tensor", None)
+        ckpt_shape = tuple(ckpt_shape.tolist()) if ckpt_shape is not None else None
+        cur_shape = tuple(getattr(self.projector, "pool_shape", ()))
+
+        if strict:
+            if ckpt_shape is not None and ckpt_shape != cur_shape:
+                raise ValueError(
+                    f"Projector grid mismatch: checkpoint {ckpt_shape} vs model {cur_shape} ({load_path})"
+                )
+            res = self.projector.load_state_dict(state_dict, strict=False)
+            missing = [k for k in res.missing_keys if k != "pool_shape_tensor"]
+            if missing or res.unexpected_keys:
+                raise ValueError(
+                    f"Projector checkpoint does not match the configured architecture ({load_path}). "
+                    f"Missing keys: {missing}. Unexpected keys: {res.unexpected_keys}"
+                )
+            logger.info(f"Projector weights loaded (strict) from: {load_path}")
+            return
+
         if hasattr(self.projector, "pos_embed") and "pos_embed" in state_dict:
             old_pe = state_dict["pos_embed"]
             new_pe = self.projector.pos_embed
             C = old_pe.shape[-1]
             N_old = old_pe.shape[1]
             N_new = new_pe.shape[1]
-
-            # Retrieve the original grid shape from the checkpoint if present, otherwise fallback
-            if "pool_shape_tensor" in state_dict:
-                old_h, old_w = tuple(state_dict.pop("pool_shape_tensor").tolist())
-            else:
-                old_h, old_w = get_spatial_pool_shape(N_old)
-
-            new_h, new_w = getattr(self.projector, "pool_shape", get_spatial_pool_shape(N_new))
+            old_h, old_w = ckpt_shape if ckpt_shape is not None else get_spatial_pool_shape(N_old)
+            new_h, new_w = cur_shape if cur_shape else get_spatial_pool_shape(N_new)
 
             if (old_h, old_w) != (new_h, new_w) or old_pe.shape != new_pe.shape:
                 try:
@@ -378,35 +414,88 @@ class BEVVLM(nn.Module):
                 except Exception as e:
                     logger.warning(f"Could not interpolate pos_embed ({e}), keeping newly initialized pos_embed.")
                     state_dict.pop("pos_embed")
-        elif "pool_shape_tensor" in state_dict:
-            state_dict.pop("pool_shape_tensor")
-        res = self.projector.load_state_dict(state_dict, strict=strict)
-        logger.info(f"Projector weights loaded from: {load_path} (load result={res})")
+        res = self.projector.load_state_dict(state_dict, strict=False)
+        missing = [k for k in res.missing_keys if k != "pool_shape_tensor"]
+        if missing or res.unexpected_keys:
+            logger.warning(
+                f"Partial projector load from {load_path}: missing={missing}, unexpected={res.unexpected_keys}"
+            )
+        logger.info(f"Projector weights loaded (non-strict) from: {load_path}")
 
     def save_checkpoint(self, save_dir: str) -> None:
-        """Saves the complete checkpoint: projector + LoRA adapters.
+        """Saves the complete checkpoint: config.json + projector + LoRA adapters.
         
         Args:
             save_dir (str): Directory to save the checkpoint.
         """
         p = Path(save_dir)
         p.mkdir(parents=True, exist_ok=True)
+        with open(p / CONFIG_FILENAME, "w") as f:
+            json.dump(self.config.to_dict(), f, indent=2)
         torch.save(self.projector.state_dict(), p / "projector.pt")
         self.llm.save_pretrained(p / "lora_adapters")
-        logger.info(f"Stage 2 checkpoint saved in: {save_dir}")
+        logger.info(f"Checkpoint saved in: {save_dir}")
 
-    def load_checkpoint(self, checkpoint_dir: str) -> None:
+    def load_checkpoint(self, checkpoint_dir: str, strict: bool = True) -> None:
         """Loads the complete checkpoint: projector + LoRA adapters.
+
+        With strict=True (default) both components must exist and match the model
+        configuration exactly; a mismatch raises instead of silently loading part of it.
         
         Args:
             checkpoint_dir (str): Directory to load the checkpoint from.
+            strict (bool, optional): Require an exact, complete match. Defaults to True.
         """
         p = Path(checkpoint_dir)
         proj_path = p / "projector.pt"
-        if proj_path.exists():
-            self.load_projector(str(proj_path))
         lora_dir = p / "lora_adapters"
+        if strict and not (proj_path.exists() and lora_dir.exists()):
+            raise FileNotFoundError(f"Checkpoint incomplete: need projector.pt and lora_adapters/ in {p}")
+        if proj_path.exists():
+            self.load_projector(str(proj_path), strict=strict)
         if lora_dir.exists():
             weights = load_peft_weights(str(lora_dir))
-            set_peft_model_state_dict(self.llm, weights)
-            logger.info(f"LoRA adapters successfully loaded from: {lora_dir}")
+            res = set_peft_model_state_dict(self.llm, weights)
+            unexpected = list(getattr(res, "unexpected_keys", []) or [])
+            if strict and unexpected:
+                raise ValueError(f"LoRA adapters do not match the model ({lora_dir}): unexpected keys {unexpected[:5]}")
+            logger.info(f"LoRA adapters loaded from: {lora_dir}")
+
+    @classmethod
+    def from_checkpoint(
+        cls,
+        checkpoint_dir: str,
+        device: Optional[Union[str, torch.device]] = None,
+        llm_name_or_path: Optional[str] = None,
+        legacy_config: Optional[BEVVLMConfig] = None,
+    ) -> "BEVVLM":
+        """Builds the model from the config.json stored in the checkpoint and loads it strictly.
+
+        Args:
+            checkpoint_dir: Checkpoint directory.
+            device: Optional target device.
+            llm_name_or_path: Optional override of the LLM location (e.g. a local HF cache path).
+            legacy_config: Config to use for old checkpoints that have no config.json.
+        """
+        from bev_vqa.data.dataset import build_tokenizer
+
+        p = Path(checkpoint_dir)
+        cfg_path = p / CONFIG_FILENAME
+        if cfg_path.exists():
+            with open(cfg_path) as f:
+                config = BEVVLMConfig.from_dict(json.load(f))
+        elif legacy_config is not None:
+            logger.warning(f"No {CONFIG_FILENAME} in {p}: using the explicitly provided legacy config.")
+            config = legacy_config
+        else:
+            raise FileNotFoundError(
+                f"No {CONFIG_FILENAME} in {p}. Pass legacy_config with the exact architecture used in training."
+            )
+        if llm_name_or_path is not None:
+            config.llm_name_or_path = llm_name_or_path
+        tokenizer = build_tokenizer(config.llm_name_or_path)
+        model = cls(config, tokenizer)
+        if device is not None:
+            model = model.to(device)
+        model.load_checkpoint(str(p), strict=True)
+        return model
