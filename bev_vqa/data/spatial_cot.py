@@ -18,7 +18,10 @@ import math
 import re
 from typing import Dict, Iterable, List, Optional, Sequence
 
-from bev_vqa.constants import COT_SYSTEM_PROMPT, VQA_SYSTEM_PROMPT
+from bev_vqa.constants import (
+    COT_NOCOORD_SYSTEM_PROMPT, COT_SYSTEM_PROMPT, DRIVELM_EGO_COT_SYSTEM_PROMPT, DRIVELM_EGO_SYSTEM_PROMPT,
+    VQA_SYSTEM_PROMPT,
+)
 from bev_vqa.utils.nuscenes_gt import DETECTION_CLASSES
 
 SCENE_OPEN, SCENE_CLOSE = "<scene>", "</scene>"
@@ -51,6 +54,12 @@ STATUS_WORDS = {
 _LINE_RE = re.compile(
     r"^\s*(?P<name>" + "|".join(sorted(map(re.escape, NAME_TO_CLASS), key=len, reverse=True)) + r")"
     r"\s+(?P<x>-?\d+(?:\.\d+)?)\s+(?P<y>-?\d+(?:\.\d+)?)(?:\s+(?P<status>.+?))?\s*$"
+)
+# Lines without coordinates ('car moving'), for the no-coordinates ablation.
+_STATUS_ALTS = "|".join(sorted(map(re.escape, set(STATUS_WORDS.values())), key=len, reverse=True))
+_NOCOORD_LINE_RE = re.compile(
+    r"^\s*(?P<name>" + "|".join(sorted(map(re.escape, NAME_TO_CLASS), key=len, reverse=True)) + r")"
+    r"(?:\s+(?P<status>" + _STATUS_ALTS + r"))?\s*$"
 )
 
 
@@ -112,14 +121,23 @@ def format_target(scene_block: str, answer: str) -> str:
     return f"{scene_block}\n{ANSWER_PREFIX}{answer}"
 
 
-def parse_scene(text: str) -> List[Dict]:
-    """Parses the scene block of generated text; malformed lines are skipped."""
+def parse_scene(text: str, with_coords: bool = True) -> List[Dict]:
+    """Parses the scene block of generated text; malformed lines are skipped.
+
+    with_coords=False parses 'class [status]' lines; their x and y are None.
+    """
     if SCENE_OPEN in text:
         text = text.split(SCENE_OPEN, 1)[1]
     text = text.split(SCENE_CLOSE, 1)[0]
     text = text.split(ANSWER_PREFIX.strip(), 1)[0]
     objs = []
     for line in text.splitlines():
+        if not with_coords:
+            m = _NOCOORD_LINE_RE.match(line)
+            if m:
+                objs.append({"class": NAME_TO_CLASS[m.group("name")], "x": None, "y": None,
+                             "status": (m.group("status") or "").strip()})
+            continue
         m = _LINE_RE.match(line)
         if m:
             objs.append({
@@ -136,23 +154,46 @@ __all__ = [
 ]
 
 
-COT_MODES = ("none", "relevant", "all")
+# cot_mode -> (object selection passed to format_scene, whether lines carry x y).
+_COT_LAYOUTS = {
+    "relevant": ("relevant", True),
+    "all": ("all", True),
+    "relevant_nocoord": ("relevant", False),  # ablation: same objects, no metric positions
+}
+COT_MODES = ("none",) + tuple(_COT_LAYOUTS)
 
 
-def system_prompt_for(cot_mode: str) -> str:
-    """System prompt shared by training and evaluation for a given target format."""
+def cot_has_coords(cot_mode: str) -> bool:
+    return _COT_LAYOUTS[cot_mode][1]
+
+
+TASKS = ("nuscenes_qa", "drivelm")
+
+
+def system_prompt_for(cot_mode: str, task: str = "nuscenes_qa") -> str:
+    """System prompt shared by training and evaluation for a given task and target format."""
     if cot_mode not in COT_MODES:
         raise ValueError(f"cot_mode must be one of {COT_MODES}, got {cot_mode!r}")
-    return VQA_SYSTEM_PROMPT if cot_mode == "none" else COT_SYSTEM_PROMPT
+    if task not in TASKS:
+        raise ValueError(f"task must be one of {TASKS}, got {task!r}")
+    if task == "drivelm":
+        if cot_mode == "relevant_nocoord":
+            raise ValueError("the no-coordinates ablation is defined for NuScenes-QA only")
+        return DRIVELM_EGO_SYSTEM_PROMPT if cot_mode == "none" else DRIVELM_EGO_COT_SYSTEM_PROMPT
+    if cot_mode == "none":
+        return VQA_SYSTEM_PROMPT
+    return COT_SYSTEM_PROMPT if cot_has_coords(cot_mode) else COT_NOCOORD_SYSTEM_PROMPT
 
 
 def build_target(rows: Sequence[Sequence], question: str, answer: str, cot_mode: str, max_objects: int = 20) -> str:
     """Training target text: the bare answer, or scene block + 'Answer: <answer>'."""
     if cot_mode == "none":
         return str(answer)
-    return format_target(format_scene(rows, question, cot_mode, max_objects), str(answer))
+    select, coords = _COT_LAYOUTS[cot_mode]
+    return format_target(format_scene(rows, question, select, max_objects, with_coords=coords), str(answer))
 
 
 def gt_scene_objects(rows: Sequence[Sequence], question: str, cot_mode: str, max_objects: int = 20) -> List[Dict]:
     """The objects the target scene block lists, parsed back (same rounding as a prediction)."""
-    return parse_scene(format_scene(rows, question, cot_mode, max_objects))
+    select, coords = _COT_LAYOUTS[cot_mode]
+    return parse_scene(format_scene(rows, question, select, max_objects, with_coords=coords), with_coords=coords)

@@ -50,6 +50,31 @@ def test_parser_skips_garbage():
     assert [(p["class"], p["x"]) for p in parse_scene(text)] == [("car", 3.0), ("bus", -10.5)]
 
 
+def test_nocoord_mode_roundtrip_and_scoring():
+    from bev_vqa.data.spatial_cot import build_target, gt_scene_objects, system_prompt_for
+    from bev_vqa.evaluation.cot_grounding import score_records
+
+    rows = compact_objects(GT_OBJECTS)
+    q = "How many moving cars are there?"
+    target = build_target(rows, q, "1", "relevant_nocoord")
+    assert target == "<scene>\ncar moving\n</scene>\nAnswer: 1"
+    assert "'class status'" in system_prompt_for("relevant_nocoord")
+    gt = gt_scene_objects(rows, q, "relevant_nocoord")
+    assert gt == [{"class": "car", "x": None, "y": None, "status": "moving"}]
+    assert parse_scene("<scene>\nbicycle with rider\ncar 3 4\nbus\n</scene>", with_coords=False) == [
+        {"class": "bicycle", "x": None, "y": None, "status": "with rider"},
+        {"class": "bus", "x": None, "y": None, "status": ""},
+    ]
+    scenes = {"s1": rows}
+    rec = [{"sample_token": "s1", "question": q, "generated": "<scene>\ncar moving\ncar parked\n</scene>\nAnswer: 2"}]
+    m = score_records(rec, scenes, "relevant_nocoord")
+    assert "@2m" not in m and m["class_count_f1"] == round(2 * 0.5 * 1.0 / 1.5, 4)
+    # the coordinate modes report the same position-free metric next to object F1
+    rec_xy = [{"sample_token": "s1", "question": q, "generated": target.replace("car moving", "car 12 -4 moving")}]
+    m_xy = score_records(rec_xy, scenes, "relevant")
+    assert m_xy["@2m"]["f1"] == 1.0 and m_xy["class_count_f1"] == 1.0
+
+
 def test_grounding_scorer():
     gt = [{"class": "car", "x": 10, "y": 0, "status": "moving"}, {"class": "pedestrian", "x": 5, "y": 5, "status": ""}]
     pred = [{"class": "car", "x": 11, "y": 0, "status": "moving"}, {"class": "car", "x": 30, "y": 0, "status": ""}]

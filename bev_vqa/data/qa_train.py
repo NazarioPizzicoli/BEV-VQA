@@ -1,4 +1,4 @@
-"""NuScenes-QA training data for scripts/train.py: answer-only or spatial chain-of-thought targets.
+"""NuScenes-QA / DriveLM training data for scripts/train.py: answer-only or spatial chain-of-thought targets.
 
 Each item is the chat prompt (built by data.dataset.build_chat_prompt, as in evaluation)
 followed by the target and EOS. Labels mask the prompt. ``loss_weights`` gives every
@@ -56,6 +56,7 @@ class NuScenesQATrainDataset(Dataset):
         max_length: int = 1024,
         limit: Optional[int] = None,
         seed: int = 0,
+        task: str = "nuscenes_qa",
     ) -> None:
         if cot_mode not in COT_MODES:
             raise ValueError(f"cot_mode must be one of {COT_MODES}")
@@ -69,7 +70,7 @@ class NuScenesQATrainDataset(Dataset):
         self.answer_weight = answer_weight
         self.blind = blind
         self.max_length = max_length
-        self.system_prompt = system_prompt_for(cot_mode)
+        self.system_prompt = system_prompt_for(cot_mode, task)
 
         with open(json_path) as f:
             questions = json.load(f)["questions"]

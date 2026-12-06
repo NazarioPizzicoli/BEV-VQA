@@ -38,6 +38,8 @@ class BEVVLMConfig:
         cot_mode (str): Target format the model was trained on: "none" (answer only),
             "relevant" or "all" (spatial chain-of-thought, see bev_vqa.data.spatial_cot).
         cot_max_objects (int): Maximum objects listed in the chain-of-thought.
+        task (str): Benchmark the model was trained for ("nuscenes_qa" or "drivelm"); picks
+            the system prompt shared by training and evaluation.
     """
     llm_name_or_path: str = "Qwen/Qwen2.5-3B-Instruct"
     projector_config: ProjectorConfig = field(default_factory=ProjectorConfig)
@@ -49,6 +51,7 @@ class BEVVLMConfig:
     llm_dtype: str = "float16"
     cot_mode: str = "none"
     cot_max_objects: int = 20
+    task: str = "nuscenes_qa"
 
     def to_dict(self) -> Dict:
         """Serializable representation, stored as config.json in every checkpoint."""

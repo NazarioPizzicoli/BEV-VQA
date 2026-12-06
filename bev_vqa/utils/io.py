@@ -31,6 +31,11 @@ def get_default_paths() -> Dict[str, str]:
         "spatial_scenes": f"{datasets_dir}/spatial_scenes_v1.0-trainval.json",
         "drivelm_train": f"{datasets_dir}/drivelm_train.json",
         "drivelm_val": f"{datasets_dir}/drivelm_val.json",
+        # DriveLM with camera tags rewritten as ego coordinates (scripts/build_drivelm_ego.py),
+        # and its scene-level held-out split of train (scripts/make_scene_split.py).
+        "drivelm_ego_val": f"{datasets_dir}/drivelm_ego_val.json",
+        "drivelm_ego_train_sub": f"{datasets_dir}/drivelm_ego_train_sub.json",
+        "drivelm_ego_heldout": f"{datasets_dir}/drivelm_ego_heldout.json",
         "omnidrive_train": f"{datasets_dir}/omnidrive_descriptions_train.json",
         "omnidrive_val": f"{datasets_dir}/omnidrive_descriptions_val.json",
     }

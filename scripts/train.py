@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Unified NuScenes-QA trainer for BEV-VLM (projector + LoRA), single GPU.
+"""Unified NuScenes-QA / DriveLM trainer for BEV-VLM (projector + LoRA), single GPU.
+
+--task nuscenes_qa (default) or drivelm (DriveLM-nuScenes with ego-frame object tags,
+scripts/build_drivelm_ego.py). The task sets the default data files, the system prompt
+and the model-selection metric, and is stored in config.json for evaluation.
 
 Targets (--cot):
     none      answer only
@@ -9,8 +13,9 @@ Targets (--cot):
 
 Model selection: every --eval-every optimizer steps, greedy generation on a fixed
 per-category subset of the scene-held-out split (never the val split). The best
-checkpoint by held-out accuracy goes to <output-dir>/best_model; every checkpoint
-has config.json, so scripts/evaluate_nuscenes_qa.py needs only --checkpoint.
+checkpoint by held-out score (NuScenes-QA: exact-match accuracy; DriveLM: macro token F1
+over question types) goes to <output-dir>/best_model; every checkpoint has config.json,
+so the evaluation scripts need only --checkpoint.
 
 Restart after an interruption with the same command plus --resume: it reloads
 <output-dir>/last (weights, optimizer, scheduler, step) and continues the same data order.
@@ -43,7 +48,8 @@ from transformers import get_cosine_schedule_with_warmup
 from bev_vqa.data.dataset import build_tokenizer
 from bev_vqa.data.qa_train import NuScenesQATrainDataset, collate_qa_train, epoch_order, load_scenes
 from bev_vqa.data.sampler import DEFAULT_CATEGORY_RATIOS
-from bev_vqa.data.spatial_cot import COT_MODES, system_prompt_for
+from bev_vqa.data.spatial_cot import COT_MODES, TASKS, system_prompt_for
+from bev_vqa.evaluation import drivelm as drivelm_eval
 from bev_vqa.evaluation.cot_grounding import score_records
 from bev_vqa.evaluation.nuscenes_qa import accuracy_table, default_max_new_tokens, generate_answers, select_subset
 from bev_vqa.models.projector import ProjectorConfig
@@ -62,8 +68,10 @@ DTYPES = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     d = p.add_argument_group("data")
-    d.add_argument("--train-json", default=_PATHS["nuscenes_qa_train_sub"])
-    d.add_argument("--heldout-json", default=_PATHS["nuscenes_qa_heldout"])
+    d.add_argument("--task", choices=TASKS, default="nuscenes_qa")
+    d.add_argument("--train-json", default=None, help="default: the task's train_sub file")
+    d.add_argument("--heldout-json", default=None, help="default: the task's scene-held-out file")
+    d.add_argument("--max-length", type=int, default=None, help="max tokens per sequence (default 1024 NuScenes-QA, 1536 DriveLM)")
     d.add_argument("--bev-dir", default=_PATHS["bev_dir"])
     d.add_argument("--spatial-scenes", default=_PATHS["spatial_scenes"])
     d.add_argument("--sampler", choices=["natural", "balanced"], default="natural",
@@ -140,6 +148,7 @@ def build_model(args, tokenizer, device) -> BEVVLM:
         llm_dtype={"bf16": "bfloat16", "fp16": "float16", "fp32": "float32"}[args.dtype],
         cot_mode=args.cot,
         cot_max_objects=args.cot_max_objects,
+        task=args.task,
     )
     model = BEVVLM(cfg, tokenizer)
     model.projector.float()
@@ -188,17 +197,28 @@ def evaluate_heldout(model, tokenizer, questions, args, device, scenes):
     if not args.no_grad_checkpointing:
         model.llm.config.use_cache = True
     t0 = time.time()
+    drivelm = args.task == "drivelm"
     records = generate_answers(
         model, tokenizer, questions, Path(args.bev_dir), device,
         bev_mode="blind" if args.blind else "real",
-        batch_size=args.eval_batch_size, max_new_tokens=default_max_new_tokens(args.cot),
-        system_prompt=system_prompt_for(args.cot), desc="held-out",
+        batch_size=args.eval_batch_size,
+        max_new_tokens=(drivelm_eval.default_max_new_tokens if drivelm else default_max_new_tokens)(args.cot),
+        system_prompt=system_prompt_for(args.cot, args.task), desc="held-out",
     )
-    overall, per_cat, _ = accuracy_table(records)
-    res = {"accuracy": overall, "category_accuracies": per_cat, "seconds": round(time.time() - t0, 1)}
+    if drivelm:
+        s = drivelm_eval.score_drivelm(records, with_nlg=False)
+        res = {"score": s["overall"]["token_f1_macro"],
+               "category_scores": {c: v["token_f1"] for c, v in s["per_category"].items()},
+               "tag_f1@2m": s["overall"]["tags"]["@2m"]["f1"]}
+    else:
+        overall, per_cat, _ = accuracy_table(records)
+        res = {"score": overall, "category_scores": per_cat}
+    res["seconds"] = round(time.time() - t0, 1)
     if args.cot != "none":
         g = score_records(records, scenes, args.cot, args.cot_max_objects)
-        res["object_f1@2m"] = g["@2m"]["f1"]
+        if "@2m" in g:
+            res["object_f1@2m"] = g["@2m"]["f1"]
+        res["class_count_f1"] = g["class_count_f1"]
         res["object_f1@4m"] = g["@4m"]["f1"]
         res["missing_answer_marker"] = sum("Answer:" not in r["generated"] for r in records)
     res["examples"] = [{k: r[k] for k in ("question", "ground_truth", "generated")} for r in records[:3]]
@@ -219,13 +239,19 @@ def main():
     amp_dtype = DTYPES[args.dtype]
     use_amp = args.dtype != "fp32"
 
+    if args.task == "drivelm" and args.cot == "relevant_nocoord":
+        sys.exit("--cot relevant_nocoord is a NuScenes-QA ablation")
+    prefix = "nuscenes_qa" if args.task == "nuscenes_qa" else "drivelm_ego"
+    args.train_json = args.train_json or _PATHS[f"{prefix}_train_sub"]
+    args.heldout_json = args.heldout_json or _PATHS[f"{prefix}_heldout"]
+    args.max_length = args.max_length or (1024 if args.task == "nuscenes_qa" else 1536)
     tokenizer = build_tokenizer(args.llm_path)
     scenes = load_scenes(args.spatial_scenes) if args.cot != "none" else {}
     num_tokens = args.grid * args.grid
     train_set = NuScenesQATrainDataset(
         args.train_json, args.bev_dir, tokenizer, num_tokens, cot_mode=args.cot, scenes=scenes,
         max_objects=args.cot_max_objects, answer_weight=args.answer_weight, blind=args.blind,
-        limit=64 if args.dry_run else None, seed=args.seed,
+        max_length=args.max_length, limit=64 if args.dry_run else None, seed=args.seed, task=args.task,
     )
     from bev_vqa.evaluation.nuscenes_qa import load_qa_data
     heldout = select_subset(load_qa_data(args.heldout_json, Path(args.bev_dir)),
@@ -362,12 +388,15 @@ def main():
             res = evaluate_heldout(model, tokenizer, heldout, args, device, scenes)
             res["step"] = step
             state["evals"].append(res)
-            logger.info(f"held-out @ step {step}: acc {res['accuracy']:.2f} {res['category_accuracies']}"
-                        + (f" | object F1@2m {res['object_f1@2m']:.3f}" if "object_f1@2m" in res else ""))
+            metric = "acc" if args.task == "nuscenes_qa" else "token-F1"
+            logger.info(f"held-out @ step {step}: {metric} {res['score']:.2f} {res['category_scores']}"
+                        + (f" | tag F1@2m {res['tag_f1@2m']:.3f}" if "tag_f1@2m" in res else "")
+                        + (f" | object F1@2m {res['object_f1@2m']:.3f}" if "object_f1@2m" in res else "")
+                        + (f" | class-count F1 {res['class_count_f1']:.3f}" if "class_count_f1" in res else ""))
             for ex in res["examples"][:1]:
                 logger.info(f"  e.g. Q: {ex['question']} | GT: {ex['ground_truth']} | gen: {ex['generated'][:200]!r}")
-            if res["accuracy"] > state["best_accuracy"]:
-                state["best_accuracy"], state["best_step"] = res["accuracy"], step
+            if res["score"] > state["best_accuracy"]:  # "best_accuracy" holds the selection score of either task
+                state["best_accuracy"], state["best_step"] = res["score"], step
                 model.save_checkpoint(str(best_dir))
                 tokenizer.save_pretrained(str(best_dir / "tokenizer"))
                 logger.info(f"  new best -> {best_dir}")
@@ -378,7 +407,7 @@ def main():
             report = {**run_info, **{k: state[k] for k in ("step", "best_accuracy", "best_step", "evals", "history")}}
             (out_dir / "train_report.json").write_text(json.dumps(report, indent=2))
 
-    logger.info(f"done: {state['step']} steps, best held-out accuracy {state['best_accuracy']:.2f} "
+    logger.info(f"done: {state['step']} steps, best held-out score {state['best_accuracy']:.2f} "
                 f"at step {state['best_step']} -> {best_dir}")
 
 

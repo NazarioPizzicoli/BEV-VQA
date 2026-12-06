@@ -71,4 +71,5 @@ outputs/inference/*.png
 
 # Per-question predictions are large (~60 MB each); the JSON reports are committed.
 outputs/**/*.predictions.jsonl
+outputs/**/*.judge.jsonl
 outputs/**/*.log

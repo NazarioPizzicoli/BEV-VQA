@@ -29,6 +29,10 @@ python scripts/evaluate_nuscenes_qa.py --checkpoint <dir> --subset-per-cat 20  #
 python scripts/evaluate_drivelm_nlg.py --checkpoint <dir> --num-samples 100
 python scripts/train.py --output-dir checkpoints/<run> --grid 8 --cot {none,relevant,all} [--blind] [--dry-run] [--resume]
 make train GPU_ID=0 RUN=<run> ARGS="..."    # same, in Docker on the HPC; make eval RUN=<run> evaluates best_model
+python scripts/train.py --task drivelm --output-dir checkpoints/<run> --cot {none,all} [--blind]   # DriveLM (ego tags)
+python scripts/evaluate_drivelm.py --checkpoint <dir>/best_model --report-path outputs/drivelm/<run>.json
+python scripts/judge_drivelm.py --report-path outputs/drivelm/<run>.json --judge-model Qwen/Qwen2.5-14B-Instruct
+make eval-dlm RUN=<run>; make judge-dlm RUN=<run> [JUDGE=<hf model>]   # the same two steps in Docker
 ```
 
 Data preparation and diagnostics:
@@ -36,6 +40,8 @@ Data preparation and diagnostics:
 ```bash
 python scripts/migrate_legacy_checkpoints.py checkpoints/      # add config.json to old checkpoints
 python scripts/make_scene_split.py --input <unified>/nuscenes_qa_train.json --nuscenes-root ~/nuscenes
+python scripts/build_drivelm_ego.py --drivelm-json <raw>/drivelm_official/v1_1_train_nus.json --nuscenes-root ~/nuscenes --out-dir <unified>
+python scripts/make_scene_split.py --input <unified>/drivelm_ego_train.json --nuscenes-root ~/nuscenes
 python scripts/build_spatial_cot.py --nuscenes-root ~/nuscenes --out <unified>/spatial_scenes_v1.0-trainval.json
 python scripts/probe_bev_features.py --nuscenes-root ~/nuscenes [--checkpoint <dir>]
 ```
@@ -93,6 +99,14 @@ Some shell scripts (`scripts/train_drivelm_64.sh`) hardcode container paths inst
 - `BEVVLM.from_checkpoint(dir)` rebuilds the model from `config.json`.
 - `load_checkpoint` is strict by default: a wrong architecture, grid or missing file raises an error. Non-strict loading, with `pos_embed` interpolation, is only for the Stage 1 warm start.
 - Old checkpoints get `config.json` from `scripts/migrate_legacy_checkpoints.py`, which detects their architecture exactly.
+
+**DriveLM with ego-frame tags (main benchmark).**
+- DriveLM-nuScenes names objects with camera tags `<c1,CAM_BACK,1088.3,497.5>` (a pixel). `data/drivelm_ego.py` projects every nuScenes 3D box into the tag's camera and matches it to DriveLM's `2d_bbox` (IoU ≥ 0.5, compatible category). The tag becomes `<c1,x,y>`: ego frame of the keyframe, metres, 0.5 m steps.
+- About 96% of vehicles and 98% of pedestrians match. Traffic elements have no 3D box, so they keep only the camera, `<c3,CAM_FRONT>`.
+- Files: `drivelm_ego_{train,val,train_sub,heldout}.json` and `drivelm_ego_tag_matches.json`. Val is the 400-frame, scene-disjoint split of the old unified `drivelm_val.json`. Every DriveLM frame comes from nuScenes **train** scenes; the official DriveLM val (799 frames, questions only, no answers) comes from nuScenes val.
+- `evaluation/drivelm.py` reports, per question type, BLEU-4 / ROUGE-L / CIDEr / METEOR, token F1 and tag F1 at 2 m and 4 m, in the real / shuffle / blind modes.
+- `scripts/judge_drivelm.py` scores the predictions with an open LLM and the verbatim DriveLM-challenge GPT-score prompt, with greedy decoding.
+- The trainer selects on held-out macro token F1.
 
 **Spatial chain-of-thought.**
 - `bev_vqa/utils/nuscenes_gt.py` parses the raw nuScenes tables into ego-frame objects and caches the result.

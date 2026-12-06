@@ -67,7 +67,7 @@ def load_qa_data(json_path: str, bev_dir: Path) -> List[Dict]:
             available.update(p.stem for p in d.glob("*.pt"))
 
     valid = [q for q in data if q.get("sample_token") in available]
-    logger.info(f"NuScenes-QA: {len(valid):,} / {len(data):,} questions have a BEV map.")
+    logger.info(f"{Path(json_path).name}: {len(valid):,} / {len(data):,} questions have a BEV map.")
     return valid
 
 
@@ -78,7 +78,8 @@ def select_subset(questions: List[Dict], per_category: int, seed: int) -> List[D
     for q in questions:
         by_cat[q.get("template_type", "unknown")].append(q)
     subset = []
-    for cat in CATEGORIES:
+    # NuScenes-QA categories first, in their fixed order (keeps earlier subsets identical), then any others.
+    for cat in [c for c in CATEGORIES if c in by_cat] + sorted(c for c in by_cat if c not in CATEGORIES):
         pool = by_cat.get(cat, [])
         subset.extend(rng.sample(pool, min(per_category, len(pool))))
     return subset

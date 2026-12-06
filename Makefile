@@ -49,7 +49,7 @@ define run_docker
 		$(1)
 endef
 
-.PHONY: help build run attach verify train eval eval-drivelm eval-nuscenes interactive demo train-dryrun train-nuscenes-64 train-drivelm-64 test
+.PHONY: help build run attach verify train eval eval-dlm judge-dlm eval-drivelm eval-nuscenes interactive demo train-dryrun train-nuscenes-64 train-drivelm-64 test
 
 help:
 	@echo "RobeSafe BEV-VLM Management Commands:"
@@ -126,3 +126,11 @@ train:
 
 eval:
 	$(call run_docker, "mkdir -p outputs/fullval && python scripts/evaluate_nuscenes_qa.py --checkpoint checkpoints/$(RUN)/best_model --report-path outputs/fullval/$(RUN).json $(ARGS) 2>&1 | tee outputs/fullval/$(RUN).log", _eval_$(RUN))
+
+# DriveLM (ego-frame tags): generation in real/shuffle/blind, then the open LLM judge on the predictions.
+JUDGE ?= Qwen/Qwen2.5-14B-Instruct
+eval-dlm:
+	$(call run_docker, "mkdir -p outputs/drivelm && python scripts/evaluate_drivelm.py --checkpoint checkpoints/$(RUN)/best_model --report-path outputs/drivelm/$(RUN).json $(ARGS) 2>&1 | tee outputs/drivelm/$(RUN).log", _evaldlm_$(RUN))
+
+judge-dlm:
+	$(call run_docker, "python scripts/judge_drivelm.py --report-path outputs/drivelm/$(RUN).json --judge-model $(JUDGE) $(ARGS) 2>&1 | tee outputs/drivelm/$(RUN).judge.log", _judge_$(RUN))
