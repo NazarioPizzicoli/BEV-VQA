@@ -1,0 +1,169 @@
+{
+  "benchmark": "nuscenes_qa",
+  "checkpoint": "checkpoints/E_grid8_relevant_blind_s42/best_model",
+  "model_config": {
+    "llm_name_or_path": "Qwen/Qwen2.5-3B-Instruct",
+    "projector_config": {
+      "in_channels": 128,
+      "num_tokens": 64,
+      "projector_output_size": 2048,
+      "arch_type": "grid",
+      "pos_embed_type": "2d_ego_metric",
+      "hidden_channels": 256,
+      "num_conv_layers": 4,
+      "use_dual_pooling": false,
+      "spatial_shape": [
+        8,
+        8
+      ],
+      "use_l2_pooling": false,
+      "l2_pooling_gamma": 1.0,
+      "l2_pooling_learnable": false,
+      "num_sparse_tokens": 8,
+      "grid_patch_channels": 64,
+      "bev_range_m": 50.0
+    },
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "bev_token": "<|bev|>",
+    "llm_dtype": "bfloat16",
+    "cot_mode": "relevant",
+    "cot_max_objects": 20
+  },
+  "eval_json": "/home/nazario.pizzicoli/data/vqa_datasets/unified/nuscenes_qa_official_val.json",
+  "num_questions": 83337,
+  "is_quick_subset": false,
+  "seed": 42,
+  "metric": "exact_match_after_normalize_answer",
+  "cot_mode": "relevant",
+  "max_new_tokens": 320,
+  "results": {
+    "blind": {
+      "overall_accuracy": 51.7,
+      "category_accuracies": {
+        "exist": 79.43,
+        "object": 41.14,
+        "status": 43.87,
+        "count": 16.21,
+        "comparison": 65.73
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 15584.0,
+      "cot_grounding": {
+        "num_scenes": 83337,
+        "@2m": {
+          "precision": 0.02,
+          "recall": 0.018,
+          "f1": 0.019,
+          "mean_position_error_m": 1.201,
+          "f1_per_class": {
+            "car": 0.0309,
+            "truck": 0.0044,
+            "bus": 0.0019,
+            "trailer": 0.0041,
+            "construction_vehicle": 0.0001,
+            "pedestrian": 0.0107,
+            "motorcycle": 0.0013,
+            "bicycle": 0.001,
+            "traffic_cone": 0.0168,
+            "barrier": 0.0243
+          }
+        },
+        "@4m": {
+          "precision": 0.0507,
+          "recall": 0.0457,
+          "f1": 0.048,
+          "mean_position_error_m": 2.405,
+          "f1_per_class": {
+            "car": 0.0847,
+            "truck": 0.0165,
+            "bus": 0.0056,
+            "trailer": 0.0082,
+            "construction_vehicle": 0.0026,
+            "pedestrian": 0.0247,
+            "motorcycle": 0.0073,
+            "bicycle": 0.0043,
+            "traffic_cone": 0.0376,
+            "barrier": 0.0388
+          }
+        },
+        "count_mae_per_class": {
+          "car": 3.329,
+          "truck": 0.72,
+          "bus": 0.231,
+          "trailer": 0.19,
+          "construction_vehicle": 0.119,
+          "pedestrian": 3.193,
+          "motorcycle": 0.165,
+          "bicycle": 0.176,
+          "traffic_cone": 1.049,
+          "barrier": 1.169
+        },
+        "status_accuracy_of_matched": 0.5277
+      },
+      "answers_without_marker": 0
+    }
+  },
+  "grounding_gaps": {},
+  "published_baselines": {
+    "source": "GridDriver, arXiv:2611.21924, Table IV (full nuScenes-QA val, 83,337 questions)",
+    "values": {
+      "OpenDriveVLA-0.5B": {
+        "overall": 58.4,
+        "exist": 83.9,
+        "object": 50.2,
+        "status": 57.0,
+        "count": 22.0,
+        "comparison": 68.4
+      },
+      "OpenDriveVLA-3B": {
+        "overall": 58.5,
+        "exist": 84.0,
+        "object": 50.3,
+        "status": 56.9,
+        "count": 22.3,
+        "comparison": 68.5
+      },
+      "DriveIK-0.5B": {
+        "overall": 56.4,
+        "exist": 83.7,
+        "object": 47.1,
+        "status": 52.8,
+        "count": 19.5,
+        "comparison": 67.3
+      },
+      "DrivePI": {
+        "overall": 60.7,
+        "exist": 85.3,
+        "object": 57.5,
+        "status": 59.1,
+        "count": 22.4,
+        "comparison": 68.3
+      },
+      "GridDriver": {
+        "overall": 57.6,
+        "exist": 83.3,
+        "object": 51.4,
+        "status": 54.6,
+        "count": 20.6,
+        "comparison": 66.9
+      }
+    }
+  }
+}
