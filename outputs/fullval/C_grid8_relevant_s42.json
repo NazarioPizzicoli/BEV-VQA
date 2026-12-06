@@ -1,0 +1,332 @@
+{
+  "benchmark": "nuscenes_qa",
+  "checkpoint": "checkpoints/C_grid8_relevant_s42/best_model",
+  "model_config": {
+    "llm_name_or_path": "Qwen/Qwen2.5-3B-Instruct",
+    "projector_config": {
+      "in_channels": 128,
+      "num_tokens": 64,
+      "projector_output_size": 2048,
+      "arch_type": "grid",
+      "pos_embed_type": "2d_ego_metric",
+      "hidden_channels": 256,
+      "num_conv_layers": 4,
+      "use_dual_pooling": false,
+      "spatial_shape": [
+        8,
+        8
+      ],
+      "use_l2_pooling": false,
+      "l2_pooling_gamma": 1.0,
+      "l2_pooling_learnable": false,
+      "num_sparse_tokens": 8,
+      "grid_patch_channels": 64,
+      "bev_range_m": 50.0
+    },
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "bev_token": "<|bev|>",
+    "llm_dtype": "bfloat16",
+    "cot_mode": "relevant",
+    "cot_max_objects": 20
+  },
+  "eval_json": "/home/nazario.pizzicoli/data/vqa_datasets/unified/nuscenes_qa_official_val.json",
+  "num_questions": 83337,
+  "is_quick_subset": false,
+  "seed": 42,
+  "metric": "exact_match_after_normalize_answer",
+  "cot_mode": "relevant",
+  "max_new_tokens": 320,
+  "results": {
+    "real": {
+      "overall_accuracy": 57.82,
+      "category_accuracies": {
+        "exist": 83.73,
+        "object": 50.82,
+        "status": 56.58,
+        "count": 20.67,
+        "comparison": 66.45
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 13930.1,
+      "cot_grounding": {
+        "num_scenes": 83337,
+        "@2m": {
+          "precision": 0.528,
+          "recall": 0.5187,
+          "f1": 0.5233,
+          "mean_position_error_m": 0.753,
+          "f1_per_class": {
+            "car": 0.6236,
+            "truck": 0.3974,
+            "bus": 0.5705,
+            "trailer": 0.26,
+            "construction_vehicle": 0.2014,
+            "pedestrian": 0.4755,
+            "motorcycle": 0.407,
+            "bicycle": 0.3702,
+            "traffic_cone": 0.423,
+            "barrier": 0.4607
+          }
+        },
+        "@4m": {
+          "precision": 0.6259,
+          "recall": 0.6149,
+          "f1": 0.6204,
+          "mean_position_error_m": 1.089,
+          "f1_per_class": {
+            "car": 0.708,
+            "truck": 0.5413,
+            "bus": 0.7242,
+            "trailer": 0.3948,
+            "construction_vehicle": 0.3099,
+            "pedestrian": 0.5707,
+            "motorcycle": 0.4816,
+            "bicycle": 0.4457,
+            "traffic_cone": 0.5415,
+            "barrier": 0.5573
+          }
+        },
+        "count_mae_per_class": {
+          "car": 0.896,
+          "truck": 0.329,
+          "bus": 0.069,
+          "trailer": 0.093,
+          "construction_vehicle": 0.094,
+          "pedestrian": 0.774,
+          "motorcycle": 0.107,
+          "bicycle": 0.137,
+          "traffic_cone": 0.36,
+          "barrier": 0.435
+        },
+        "status_accuracy_of_matched": 0.8169
+      },
+      "answers_without_marker": 0
+    },
+    "shuffle": {
+      "overall_accuracy": 49.89,
+      "category_accuracies": {
+        "exist": 77.58,
+        "object": 36.1,
+        "status": 45.04,
+        "count": 15.14,
+        "comparison": 64.63
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 13730.2,
+      "cot_grounding": {
+        "num_scenes": 83337,
+        "@2m": {
+          "precision": 0.0155,
+          "recall": 0.0147,
+          "f1": 0.0151,
+          "mean_position_error_m": 1.254,
+          "f1_per_class": {
+            "car": 0.024,
+            "truck": 0.0031,
+            "bus": 0.0047,
+            "trailer": 0.002,
+            "construction_vehicle": 0.0001,
+            "pedestrian": 0.0082,
+            "motorcycle": 0.0005,
+            "bicycle": 0.001,
+            "traffic_cone": 0.0078,
+            "barrier": 0.0117
+          }
+        },
+        "@4m": {
+          "precision": 0.0409,
+          "recall": 0.0388,
+          "f1": 0.0399,
+          "mean_position_error_m": 2.366,
+          "f1_per_class": {
+            "car": 0.0643,
+            "truck": 0.0124,
+            "bus": 0.0068,
+            "trailer": 0.0024,
+            "construction_vehicle": 0.0003,
+            "pedestrian": 0.0233,
+            "motorcycle": 0.0027,
+            "bicycle": 0.006,
+            "traffic_cone": 0.0186,
+            "barrier": 0.0231
+          }
+        },
+        "count_mae_per_class": {
+          "car": 3.816,
+          "truck": 0.856,
+          "bus": 0.281,
+          "trailer": 0.261,
+          "construction_vehicle": 0.17,
+          "pedestrian": 2.394,
+          "motorcycle": 0.228,
+          "bicycle": 0.245,
+          "traffic_cone": 1.19,
+          "barrier": 1.649
+        },
+        "status_accuracy_of_matched": 0.5474
+      },
+      "answers_without_marker": 0
+    },
+    "blind": {
+      "overall_accuracy": 50.21,
+      "category_accuracies": {
+        "exist": 76.49,
+        "object": 39.44,
+        "status": 46.38,
+        "count": 13.45,
+        "comparison": 65.17
+      },
+      "category_counts": {
+        "exist": 24634,
+        "object": 17446,
+        "status": 11977,
+        "count": 16471,
+        "comparison": 12809
+      },
+      "seconds": 2793.6,
+      "cot_grounding": {
+        "num_scenes": 83337,
+        "@2m": {
+          "precision": 0.0112,
+          "recall": 0.0002,
+          "f1": 0.0005,
+          "mean_position_error_m": 1.241,
+          "f1_per_class": {
+            "car": 0.0001,
+            "truck": 0.0,
+            "bus": 0.0,
+            "trailer": 0.0,
+            "construction_vehicle": 0.0,
+            "pedestrian": 0.0006,
+            "motorcycle": 0.0,
+            "bicycle": 0.0009,
+            "traffic_cone": 0.0022,
+            "barrier": 0.0008
+          }
+        },
+        "@4m": {
+          "precision": 0.0339,
+          "recall": 0.0007,
+          "f1": 0.0014,
+          "mean_position_error_m": 2.559,
+          "f1_per_class": {
+            "car": 0.0004,
+            "truck": 0.0,
+            "bus": 0.0,
+            "trailer": 0.0,
+            "construction_vehicle": 0.0,
+            "pedestrian": 0.002,
+            "motorcycle": 0.0,
+            "bicycle": 0.0013,
+            "traffic_cone": 0.0071,
+            "barrier": 0.0016
+          }
+        },
+        "count_mae_per_class": {
+          "car": 4.379,
+          "truck": 0.771,
+          "bus": 0.224,
+          "trailer": 0.152,
+          "construction_vehicle": 0.138,
+          "pedestrian": 2.08,
+          "motorcycle": 0.196,
+          "bicycle": 0.209,
+          "traffic_cone": 0.777,
+          "barrier": 1.041
+        },
+        "status_accuracy_of_matched": 0.6825
+      },
+      "answers_without_marker": 0
+    }
+  },
+  "grounding_gaps": {
+    "real_minus_shuffle": {
+      "overall": 7.93,
+      "per_category": {
+        "exist": 6.15,
+        "count": 5.53,
+        "object": 14.72,
+        "status": 11.54,
+        "comparison": 1.82
+      }
+    },
+    "real_minus_blind": {
+      "overall": 7.61,
+      "per_category": {
+        "exist": 7.24,
+        "count": 7.22,
+        "object": 11.38,
+        "status": 10.2,
+        "comparison": 1.28
+      }
+    }
+  },
+  "published_baselines": {
+    "source": "GridDriver, arXiv:2611.21924, Table IV (full nuScenes-QA val, 83,337 questions)",
+    "values": {
+      "OpenDriveVLA-0.5B": {
+        "overall": 58.4,
+        "exist": 83.9,
+        "object": 50.2,
+        "status": 57.0,
+        "count": 22.0,
+        "comparison": 68.4
+      },
+      "OpenDriveVLA-3B": {
+        "overall": 58.5,
+        "exist": 84.0,
+        "object": 50.3,
+        "status": 56.9,
+        "count": 22.3,
+        "comparison": 68.5
+      },
+      "DriveIK-0.5B": {
+        "overall": 56.4,
+        "exist": 83.7,
+        "object": 47.1,
+        "status": 52.8,
+        "count": 19.5,
+        "comparison": 67.3
+      },
+      "DrivePI": {
+        "overall": 60.7,
+        "exist": 85.3,
+        "object": 57.5,
+        "status": 59.1,
+        "count": 22.4,
+        "comparison": 68.3
+      },
+      "GridDriver": {
+        "overall": 57.6,
+        "exist": 83.3,
+        "object": 51.4,
+        "status": 54.6,
+        "count": 20.6,
+        "comparison": 66.9
+      }
+    }
+  }
+}
