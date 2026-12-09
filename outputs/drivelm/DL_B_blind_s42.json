@@ -1,0 +1,196 @@
+{
+  "benchmark": "drivelm_ego",
+  "checkpoint": "checkpoints/DL_B_blind_s42/best_model",
+  "model_config": {
+    "llm_name_or_path": "Qwen/Qwen2.5-3B-Instruct",
+    "projector_config": {
+      "in_channels": 128,
+      "num_tokens": 64,
+      "projector_output_size": 2048,
+      "arch_type": "grid",
+      "pos_embed_type": "2d_ego_metric",
+      "hidden_channels": 256,
+      "num_conv_layers": 4,
+      "use_dual_pooling": false,
+      "spatial_shape": [
+        8,
+        8
+      ],
+      "use_l2_pooling": false,
+      "l2_pooling_gamma": 1.0,
+      "l2_pooling_learnable": false,
+      "num_sparse_tokens": 8,
+      "grid_patch_channels": 64,
+      "bev_range_m": 50.0
+    },
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "bev_token": "<|bev|>",
+    "llm_dtype": "bfloat16",
+    "cot_mode": "none",
+    "cot_max_objects": 20,
+    "task": "drivelm"
+  },
+  "eval_json": "/home/nazario.pizzicoli/data/vqa_datasets/unified/drivelm_ego_val.json",
+  "num_questions": 36801,
+  "is_quick_subset": false,
+  "seed": 42,
+  "cot_mode": "none",
+  "max_new_tokens": 384,
+  "results": {
+    "blind": {
+      "overall": {
+        "n": 36801,
+        "token_f1": 71.95,
+        "bleu_4": 50.33,
+        "rouge_l": 70.9,
+        "cider": 3.124,
+        "meteor": 52.53,
+        "tags": {
+          "num_questions": 2676,
+          "@2m": {
+            "precision": 0.0564,
+            "recall": 0.0392,
+            "f1": 0.0462
+          },
+          "@4m": {
+            "precision": 0.1386,
+            "recall": 0.0964,
+            "f1": 0.1137
+          }
+        },
+        "token_f1_macro": 74.97
+      },
+      "per_category": {
+        "perception": {
+          "n": 15830,
+          "token_f1": 69.21,
+          "bleu_4": 45.03,
+          "rouge_l": 67.78,
+          "cider": 2.865,
+          "meteor": 52.93,
+          "tags": {
+            "num_questions": 1057,
+            "@2m": {
+              "precision": 0.0632,
+              "recall": 0.0378,
+              "f1": 0.0473
+            },
+            "@4m": {
+              "precision": 0.1545,
+              "recall": 0.0923,
+              "f1": 0.1156
+            }
+          }
+        },
+        "prediction": {
+          "n": 12043,
+          "token_f1": 78.82,
+          "bleu_4": 60.49,
+          "rouge_l": 78.79,
+          "cider": 3.51,
+          "meteor": 54.76,
+          "tags": {
+            "num_questions": 995,
+            "@2m": {
+              "precision": 0.0328,
+              "recall": 0.0259,
+              "f1": 0.029
+            },
+            "@4m": {
+              "precision": 0.0977,
+              "recall": 0.0772,
+              "f1": 0.0862
+            }
+          }
+        },
+        "planning": {
+          "n": 8528,
+          "token_f1": 66.7,
+          "bleu_4": 49.86,
+          "rouge_l": 64.83,
+          "cider": 2.687,
+          "meteor": 47.15,
+          "tags": {
+            "num_questions": 624,
+            "@2m": {
+              "precision": 0.0587,
+              "recall": 0.0573,
+              "f1": 0.058
+            },
+            "@4m": {
+              "precision": 0.1334,
+              "recall": 0.1302,
+              "f1": 0.1318
+            }
+          }
+        },
+        "behavior": {
+          "n": 400,
+          "token_f1": 85.15,
+          "bleu_4": 76.95,
+          "rouge_l": 86.33,
+          "cider": 3.071,
+          "meteor": 84.31,
+          "tags": {
+            "num_questions": 0,
+            "@2m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "@4m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      },
+      "seconds": 3874.8
+    }
+  },
+  "grounding_gaps": {},
+  "llm_judge": {
+    "judge_model": "Qwen/Qwen2.5-14B-Instruct",
+    "system_prompt": "an evaluator who rates my answer based on the correct answer",
+    "prompt": "Rate my answer based on the correct answer out of 100, with higher scores indicating that the answer is closer to the correct answer, and you should be accurate to single digits like 62, 78, 41,etc. Output the number onlyThis is the correct answer: {gt}This is my answer: {pred}",
+    "decoding": "greedy",
+    "is_partial": false,
+    "modes": {
+      "blind": {
+        "perception": {
+          "mean": 58.37,
+          "n": 15830
+        },
+        "overall": {
+          "mean": 66.77,
+          "n": 36801
+        },
+        "prediction": {
+          "mean": 77.45,
+          "n": 12043
+        },
+        "planning": {
+          "mean": 67.67,
+          "n": 8528
+        },
+        "behavior": {
+          "mean": 58.89,
+          "n": 400
+        }
+      }
+    },
+    "unparsed": {}
+  }
+}

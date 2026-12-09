@@ -1,0 +1,643 @@
+{
+  "benchmark": "drivelm_ego",
+  "checkpoint": "checkpoints/DL_C_all_s42/best_model",
+  "model_config": {
+    "llm_name_or_path": "Qwen/Qwen2.5-3B-Instruct",
+    "projector_config": {
+      "in_channels": 128,
+      "num_tokens": 64,
+      "projector_output_size": 2048,
+      "arch_type": "grid",
+      "pos_embed_type": "2d_ego_metric",
+      "hidden_channels": 256,
+      "num_conv_layers": 4,
+      "use_dual_pooling": false,
+      "spatial_shape": [
+        8,
+        8
+      ],
+      "use_l2_pooling": false,
+      "l2_pooling_gamma": 1.0,
+      "l2_pooling_learnable": false,
+      "num_sparse_tokens": 8,
+      "grid_patch_channels": 64,
+      "bev_range_m": 50.0
+    },
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "bev_token": "<|bev|>",
+    "llm_dtype": "bfloat16",
+    "cot_mode": "all",
+    "cot_max_objects": 20,
+    "task": "drivelm"
+  },
+  "eval_json": "/home/nazario.pizzicoli/data/vqa_datasets/unified/drivelm_ego_val.json",
+  "num_questions": 36801,
+  "is_quick_subset": false,
+  "seed": 42,
+  "cot_mode": "all",
+  "max_new_tokens": 640,
+  "results": {
+    "real": {
+      "overall": {
+        "n": 36801,
+        "token_f1": 75.3,
+        "bleu_4": 52.51,
+        "rouge_l": 74.03,
+        "cider": 3.363,
+        "meteor": 54.65,
+        "tags": {
+          "num_questions": 2676,
+          "@2m": {
+            "precision": 0.3358,
+            "recall": 0.3252,
+            "f1": 0.3304
+          },
+          "@4m": {
+            "precision": 0.4198,
+            "recall": 0.4065,
+            "f1": 0.413
+          }
+        },
+        "token_f1_macro": 77.51
+      },
+      "per_category": {
+        "perception": {
+          "n": 15830,
+          "token_f1": 75.54,
+          "bleu_4": 48.36,
+          "rouge_l": 73.68,
+          "cider": 3.336,
+          "meteor": 56.81,
+          "tags": {
+            "num_questions": 1057,
+            "@2m": {
+              "precision": 0.3218,
+              "recall": 0.3394,
+              "f1": 0.3303
+            },
+            "@4m": {
+              "precision": 0.4049,
+              "recall": 0.4271,
+              "f1": 0.4157
+            }
+          }
+        },
+        "prediction": {
+          "n": 12043,
+          "token_f1": 80.04,
+          "bleu_4": 61.84,
+          "rouge_l": 80.0,
+          "cider": 3.581,
+          "meteor": 55.65,
+          "tags": {
+            "num_questions": 995,
+            "@2m": {
+              "precision": 0.3267,
+              "recall": 0.2451,
+              "f1": 0.2801
+            },
+            "@4m": {
+              "precision": 0.4071,
+              "recall": 0.3054,
+              "f1": 0.349
+            }
+          }
+        },
+        "planning": {
+          "n": 8528,
+          "token_f1": 67.61,
+          "bleu_4": 50.79,
+          "rouge_l": 65.62,
+          "cider": 2.747,
+          "meteor": 47.74,
+          "tags": {
+            "num_questions": 624,
+            "@2m": {
+              "precision": 0.4098,
+              "recall": 0.3483,
+              "f1": 0.3766
+            },
+            "@4m": {
+              "precision": 0.5007,
+              "recall": 0.4255,
+              "f1": 0.4601
+            }
+          }
+        },
+        "behavior": {
+          "n": 400,
+          "token_f1": 86.84,
+          "bleu_4": 78.49,
+          "rouge_l": 87.74,
+          "cider": 4.091,
+          "meteor": 85.75,
+          "tags": {
+            "num_questions": 0,
+            "@2m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "@4m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      },
+      "seconds": 10366.6,
+      "cot_grounding": {
+        "num_scenes": 36801,
+        "@2m": {
+          "precision": 0.4012,
+          "recall": 0.403,
+          "f1": 0.4021,
+          "mean_position_error_m": 0.87,
+          "f1_per_class": {
+            "car": 0.4734,
+            "truck": 0.24,
+            "bus": 0.3394,
+            "trailer": 0.1392,
+            "construction_vehicle": 0.1188,
+            "pedestrian": 0.3451,
+            "motorcycle": 0.3214,
+            "bicycle": 0.2797,
+            "traffic_cone": 0.3627,
+            "barrier": 0.4312
+          }
+        },
+        "@4m": {
+          "precision": 0.5237,
+          "recall": 0.5261,
+          "f1": 0.5249,
+          "mean_position_error_m": 1.359,
+          "f1_per_class": {
+            "car": 0.5977,
+            "truck": 0.3721,
+            "bus": 0.562,
+            "trailer": 0.291,
+            "construction_vehicle": 0.2677,
+            "pedestrian": 0.4676,
+            "motorcycle": 0.4345,
+            "bicycle": 0.3463,
+            "traffic_cone": 0.4843,
+            "barrier": 0.538
+          }
+        },
+        "class_count_f1": 0.8498,
+        "count_mae_per_class": {
+          "car": 1.374,
+          "truck": 0.412,
+          "bus": 0.088,
+          "trailer": 0.158,
+          "construction_vehicle": 0.164,
+          "pedestrian": 1.143,
+          "motorcycle": 0.152,
+          "bicycle": 0.214,
+          "traffic_cone": 0.649,
+          "barrier": 0.632
+        },
+        "status_accuracy_of_matched": 0.8651
+      },
+      "answers_without_marker": 2
+    },
+    "shuffle": {
+      "overall": {
+        "n": 36801,
+        "token_f1": 67.69,
+        "bleu_4": 46.39,
+        "rouge_l": 66.68,
+        "cider": 2.932,
+        "meteor": 49.51,
+        "tags": {
+          "num_questions": 2676,
+          "@2m": {
+            "precision": 0.0313,
+            "recall": 0.0296,
+            "f1": 0.0304
+          },
+          "@4m": {
+            "precision": 0.0743,
+            "recall": 0.0702,
+            "f1": 0.0722
+          }
+        },
+        "token_f1_macro": 71.72
+      },
+      "per_category": {
+        "perception": {
+          "n": 15830,
+          "token_f1": 62.3,
+          "bleu_4": 40.47,
+          "rouge_l": 60.9,
+          "cider": 2.582,
+          "meteor": 48.35,
+          "tags": {
+            "num_questions": 1057,
+            "@2m": {
+              "precision": 0.0297,
+              "recall": 0.0304,
+              "f1": 0.03
+            },
+            "@4m": {
+              "precision": 0.0719,
+              "recall": 0.0736,
+              "f1": 0.0728
+            }
+          }
+        },
+        "prediction": {
+          "n": 12043,
+          "token_f1": 76.84,
+          "bleu_4": 58.58,
+          "rouge_l": 76.81,
+          "cider": 3.409,
+          "meteor": 53.28,
+          "tags": {
+            "num_questions": 995,
+            "@2m": {
+              "precision": 0.0251,
+              "recall": 0.0182,
+              "f1": 0.0211
+            },
+            "@4m": {
+              "precision": 0.06,
+              "recall": 0.0435,
+              "f1": 0.0504
+            }
+          }
+        },
+        "planning": {
+          "n": 8528,
+          "token_f1": 64.0,
+          "bleu_4": 46.07,
+          "rouge_l": 62.25,
+          "cider": 2.541,
+          "meteor": 44.77,
+          "tags": {
+            "num_questions": 624,
+            "@2m": {
+              "precision": 0.0434,
+              "recall": 0.0374,
+              "f1": 0.0402
+            },
+            "@4m": {
+              "precision": 0.0963,
+              "recall": 0.0829,
+              "f1": 0.0891
+            }
+          }
+        },
+        "behavior": {
+          "n": 400,
+          "token_f1": 83.72,
+          "bleu_4": 75.68,
+          "rouge_l": 85.14,
+          "cider": 3.027,
+          "meteor": 83.19,
+          "tags": {
+            "num_questions": 0,
+            "@2m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "@4m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      },
+      "seconds": 10087.1,
+      "cot_grounding": {
+        "num_scenes": 36801,
+        "@2m": {
+          "precision": 0.0199,
+          "recall": 0.0191,
+          "f1": 0.0195,
+          "mean_position_error_m": 1.221,
+          "f1_per_class": {
+            "car": 0.0251,
+            "truck": 0.0026,
+            "bus": 0.0007,
+            "trailer": 0.0002,
+            "construction_vehicle": 0.0003,
+            "pedestrian": 0.0099,
+            "motorcycle": 0.0,
+            "bicycle": 0.0,
+            "traffic_cone": 0.0227,
+            "barrier": 0.0312
+          }
+        },
+        "@4m": {
+          "precision": 0.0483,
+          "recall": 0.0463,
+          "f1": 0.0473,
+          "mean_position_error_m": 2.271,
+          "f1_per_class": {
+            "car": 0.0694,
+            "truck": 0.0067,
+            "bus": 0.0268,
+            "trailer": 0.0004,
+            "construction_vehicle": 0.0078,
+            "pedestrian": 0.0281,
+            "motorcycle": 0.0034,
+            "bicycle": 0.0,
+            "traffic_cone": 0.0396,
+            "barrier": 0.0467
+          }
+        },
+        "class_count_f1": 0.3715,
+        "count_mae_per_class": {
+          "car": 7.09,
+          "truck": 1.221,
+          "bus": 0.333,
+          "trailer": 0.531,
+          "construction_vehicle": 0.311,
+          "pedestrian": 4.545,
+          "motorcycle": 0.326,
+          "bicycle": 0.381,
+          "traffic_cone": 2.15,
+          "barrier": 3.491
+        },
+        "status_accuracy_of_matched": 0.5807
+      },
+      "answers_without_marker": 0
+    },
+    "blind": {
+      "overall": {
+        "n": 36801,
+        "token_f1": 66.73,
+        "bleu_4": 46.09,
+        "rouge_l": 65.78,
+        "cider": 2.915,
+        "meteor": 48.79,
+        "tags": {
+          "num_questions": 2676,
+          "@2m": {
+            "precision": 0.0038,
+            "recall": 0.0018,
+            "f1": 0.0025
+          },
+          "@4m": {
+            "precision": 0.0172,
+            "recall": 0.0083,
+            "f1": 0.0112
+          }
+        },
+        "token_f1_macro": 71.2
+      },
+      "per_category": {
+        "perception": {
+          "n": 15830,
+          "token_f1": 58.56,
+          "bleu_4": 37.71,
+          "rouge_l": 57.29,
+          "cider": 2.451,
+          "meteor": 45.54,
+          "tags": {
+            "num_questions": 1057,
+            "@2m": {
+              "precision": 0.0034,
+              "recall": 0.0016,
+              "f1": 0.0022
+            },
+            "@4m": {
+              "precision": 0.0191,
+              "recall": 0.0092,
+              "f1": 0.0124
+            }
+          }
+        },
+        "prediction": {
+          "n": 12043,
+          "token_f1": 78.11,
+          "bleu_4": 57.2,
+          "rouge_l": 78.09,
+          "cider": 3.484,
+          "meteor": 54.29,
+          "tags": {
+            "num_questions": 995,
+            "@2m": {
+              "precision": 0.0052,
+              "recall": 0.0013,
+              "f1": 0.0021
+            },
+            "@4m": {
+              "precision": 0.0052,
+              "recall": 0.0013,
+              "f1": 0.0021
+            }
+          }
+        },
+        "planning": {
+          "n": 8528,
+          "token_f1": 65.05,
+          "bleu_4": 49.21,
+          "rouge_l": 63.28,
+          "cider": 2.587,
+          "meteor": 45.45,
+          "tags": {
+            "num_questions": 624,
+            "@2m": {
+              "precision": 0.0044,
+              "recall": 0.0031,
+              "f1": 0.0036
+            },
+            "@4m": {
+              "precision": 0.0165,
+              "recall": 0.0118,
+              "f1": 0.0138
+            }
+          }
+        },
+        "behavior": {
+          "n": 400,
+          "token_f1": 83.09,
+          "bleu_4": 75.8,
+          "rouge_l": 84.63,
+          "cider": 2.314,
+          "meteor": 82.67,
+          "tags": {
+            "num_questions": 0,
+            "@2m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "@4m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      },
+      "seconds": 10370.0,
+      "cot_grounding": {
+        "num_scenes": 36801,
+        "@2m": {
+          "precision": 0.0178,
+          "recall": 0.0176,
+          "f1": 0.0177,
+          "mean_position_error_m": 1.018,
+          "f1_per_class": {
+            "car": 0.0087,
+            "truck": 0.0,
+            "bus": 0.0,
+            "trailer": 0.0,
+            "construction_vehicle": 0.0,
+            "pedestrian": 0.0002,
+            "motorcycle": 0.0,
+            "bicycle": 0.0,
+            "traffic_cone": 0.0005,
+            "barrier": 0.03
+          }
+        },
+        "@4m": {
+          "precision": 0.032,
+          "recall": 0.0317,
+          "f1": 0.0318,
+          "mean_position_error_m": 1.937,
+          "f1_per_class": {
+            "car": 0.0247,
+            "truck": 0.0001,
+            "bus": 0.0008,
+            "trailer": 0.0,
+            "construction_vehicle": 0.0003,
+            "pedestrian": 0.0011,
+            "motorcycle": 0.0,
+            "bicycle": 0.0,
+            "traffic_cone": 0.0022,
+            "barrier": 0.0493
+          }
+        },
+        "class_count_f1": 0.2049,
+        "count_mae_per_class": {
+          "car": 6.065,
+          "truck": 0.92,
+          "bus": 0.198,
+          "trailer": 0.301,
+          "construction_vehicle": 0.204,
+          "pedestrian": 3.643,
+          "motorcycle": 0.213,
+          "bicycle": 0.284,
+          "traffic_cone": 1.517,
+          "barrier": 12.861
+        },
+        "status_accuracy_of_matched": 0.4427
+      },
+      "answers_without_marker": 0
+    }
+  },
+  "grounding_gaps": {
+    "real_minus_shuffle": {
+      "token_f1": 7.61,
+      "bleu_4": 6.12,
+      "rouge_l": 7.35,
+      "cider": 0.431,
+      "meteor": 5.14,
+      "tag_f1@2m": 0.3
+    },
+    "real_minus_blind": {
+      "token_f1": 8.57,
+      "bleu_4": 6.42,
+      "rouge_l": 8.25,
+      "cider": 0.448,
+      "meteor": 5.86,
+      "tag_f1@2m": 0.3279
+    }
+  },
+  "llm_judge": {
+    "judge_model": "Qwen/Qwen2.5-14B-Instruct",
+    "system_prompt": "an evaluator who rates my answer based on the correct answer",
+    "prompt": "Rate my answer based on the correct answer out of 100, with higher scores indicating that the answer is closer to the correct answer, and you should be accurate to single digits like 62, 78, 41,etc. Output the number onlyThis is the correct answer: {gt}This is my answer: {pred}",
+    "decoding": "greedy",
+    "is_partial": false,
+    "modes": {
+      "real": {
+        "perception": {
+          "mean": 66.47,
+          "n": 15830
+        },
+        "overall": {
+          "mean": 71.11,
+          "n": 36801
+        },
+        "prediction": {
+          "mean": 78.85,
+          "n": 12043
+        },
+        "planning": {
+          "mean": 69.01,
+          "n": 8528
+        },
+        "behavior": {
+          "mean": 67.08,
+          "n": 400
+        }
+      },
+      "shuffle": {
+        "perception": {
+          "mean": 50.78,
+          "n": 15830
+        },
+        "overall": {
+          "mean": 62.38,
+          "n": 36801
+        },
+        "prediction": {
+          "mean": 75.69,
+          "n": 12043
+        },
+        "planning": {
+          "mean": 65.34,
+          "n": 8528
+        },
+        "behavior": {
+          "mean": 57.22,
+          "n": 400
+        }
+      },
+      "blind": {
+        "perception": {
+          "mean": 46.46,
+          "n": 15830
+        },
+        "overall": {
+          "mean": 61.1,
+          "n": 36801
+        },
+        "prediction": {
+          "mean": 76.83,
+          "n": 12043
+        },
+        "planning": {
+          "mean": 66.3,
+          "n": 8528
+        },
+        "behavior": {
+          "mean": 55.76,
+          "n": 400
+        }
+      }
+    },
+    "unparsed": {},
+    "real_minus_shuffle": 8.73,
+    "real_minus_blind": 10.01
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "benchmark": "drivelm_ego",
+  "checkpoint": "checkpoints/DL_D_all_blind_s42/best_model",
+  "model_config": {
+    "llm_name_or_path": "Qwen/Qwen2.5-3B-Instruct",
+    "projector_config": {
+      "in_channels": 128,
+      "num_tokens": 64,
+      "projector_output_size": 2048,
+      "arch_type": "grid",
+      "pos_embed_type": "2d_ego_metric",
+      "hidden_channels": 256,
+      "num_conv_layers": 4,
+      "use_dual_pooling": false,
+      "spatial_shape": [
+        8,
+        8
+      ],
+      "use_l2_pooling": false,
+      "l2_pooling_gamma": 1.0,
+      "l2_pooling_learnable": false,
+      "num_sparse_tokens": 8,
+      "grid_patch_channels": 64,
+      "bev_range_m": 50.0
+    },
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "bev_token": "<|bev|>",
+    "llm_dtype": "bfloat16",
+    "cot_mode": "all",
+    "cot_max_objects": 20,
+    "task": "drivelm"
+  },
+  "eval_json": "/home/nazario.pizzicoli/data/vqa_datasets/unified/drivelm_ego_val.json",
+  "num_questions": 36801,
+  "is_quick_subset": false,
+  "seed": 42,
+  "cot_mode": "all",
+  "max_new_tokens": 640,
+  "results": {
+    "blind": {
+      "overall": {
+        "n": 36801,
+        "token_f1": 70.13,
+        "bleu_4": 48.27,
+        "rouge_l": 69.08,
+        "cider": 3.015,
+        "meteor": 51.38,
+        "tags": {
+          "num_questions": 2676,
+          "@2m": {
+            "precision": 0.0485,
+            "recall": 0.0482,
+            "f1": 0.0484
+          },
+          "@4m": {
+            "precision": 0.132,
+            "recall": 0.131,
+            "f1": 0.1315
+          }
+        },
+        "token_f1_macro": 73.7
+      },
+      "per_category": {
+        "perception": {
+          "n": 15830,
+          "token_f1": 67.07,
+          "bleu_4": 43.23,
+          "rouge_l": 65.65,
+          "cider": 2.713,
+          "meteor": 51.76,
+          "tags": {
+            "num_questions": 1057,
+            "@2m": {
+              "precision": 0.0502,
+              "recall": 0.0517,
+              "f1": 0.051
+            },
+            "@4m": {
+              "precision": 0.138,
+              "recall": 0.1422,
+              "f1": 0.1401
+            }
+          }
+        },
+        "prediction": {
+          "n": 12043,
+          "token_f1": 76.64,
+          "bleu_4": 60.43,
+          "rouge_l": 76.59,
+          "cider": 3.432,
+          "meteor": 53.36,
+          "tags": {
+            "num_questions": 995,
+            "@2m": {
+              "precision": 0.0287,
+              "recall": 0.0246,
+              "f1": 0.0265
+            },
+            "@4m": {
+              "precision": 0.0853,
+              "recall": 0.0733,
+              "f1": 0.0789
+            }
+          }
+        },
+        "planning": {
+          "n": 8528,
+          "token_f1": 65.94,
+          "bleu_4": 47.78,
+          "rouge_l": 64.03,
+          "cider": 2.613,
+          "meteor": 46.33,
+          "tags": {
+            "num_questions": 624,
+            "@2m": {
+              "precision": 0.0587,
+              "recall": 0.0573,
+              "f1": 0.058
+            },
+            "@4m": {
+              "precision": 0.1473,
+              "recall": 0.1439,
+              "f1": 0.1456
+            }
+          }
+        },
+        "behavior": {
+          "n": 400,
+          "token_f1": 85.15,
+          "bleu_4": 76.95,
+          "rouge_l": 86.33,
+          "cider": 3.071,
+          "meteor": 84.31,
+          "tags": {
+            "num_questions": 0,
+            "@2m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "@4m": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      },
+      "seconds": 11175.1,
+      "cot_grounding": {
+        "num_scenes": 36801,
+        "@2m": {
+          "precision": 0.0398,
+          "recall": 0.0423,
+          "f1": 0.041,
+          "mean_position_error_m": 1.054,
+          "f1_per_class": {
+            "car": 0.0731,
+            "truck": 0.0069,
+            "bus": 0.0018,
+            "trailer": 0.0,
+            "construction_vehicle": 0.0,
+            "pedestrian": 0.0101,
+            "motorcycle": 0.0032,
+            "bicycle": 0.0,
+            "traffic_cone": 0.0078,
+            "barrier": 0.0081
+          }
+        },
+        "@4m": {
+          "precision": 0.0813,
+          "recall": 0.0863,
+          "f1": 0.0837,
+          "mean_position_error_m": 2.048,
+          "f1_per_class": {
+            "car": 0.1472,
+            "truck": 0.0178,
+            "bus": 0.0029,
+            "trailer": 0.0,
+            "construction_vehicle": 0.0,
+            "pedestrian": 0.0255,
+            "motorcycle": 0.0079,
+            "bicycle": 0.0002,
+            "traffic_cone": 0.0185,
+            "barrier": 0.0117
+          }
+        },
+        "class_count_f1": 0.4571,
+        "count_mae_per_class": {
+          "car": 6.245,
+          "truck": 1.986,
+          "bus": 0.306,
+          "trailer": 0.412,
+          "construction_vehicle": 0.26,
+          "pedestrian": 3.812,
+          "motorcycle": 0.431,
+          "bicycle": 0.34,
+          "traffic_cone": 2.237,
+          "barrier": 2.507
+        },
+        "status_accuracy_of_matched": 0.6622
+      },
+      "answers_without_marker": 0
+    }
+  },
+  "grounding_gaps": {},
+  "llm_judge": {
+    "judge_model": "Qwen/Qwen2.5-14B-Instruct",
+    "system_prompt": "an evaluator who rates my answer based on the correct answer",
+    "prompt": "Rate my answer based on the correct answer out of 100, with higher scores indicating that the answer is closer to the correct answer, and you should be accurate to single digits like 62, 78, 41,etc. Output the number onlyThis is the correct answer: {gt}This is my answer: {pred}",
+    "decoding": "greedy",
+    "is_partial": false,
+    "modes": {
+      "blind": {
+        "perception": {
+          "mean": 55.53,
+          "n": 15830
+        },
+        "overall": {
+          "mean": 64.67,
+          "n": 36801
+        },
+        "prediction": {
+          "mean": 75.51,
+          "n": 12043
+        },
+        "planning": {
+          "mean": 66.59,
+          "n": 8528
+        },
+        "behavior": {
+          "mean": 58.91,
+          "n": 400
+        }
+      }
+    },
+    "unparsed": {}
+  }
+}
