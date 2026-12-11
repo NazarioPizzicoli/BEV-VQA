@@ -49,7 +49,7 @@ define run_docker
 		$(1)
 endef
 
-.PHONY: help build run attach verify train eval eval-dlm judge-dlm eval-drivelm eval-nuscenes interactive demo train-dryrun train-nuscenes-64 train-drivelm-64 test
+.PHONY: help build run attach verify train eval eval-dlm judge-dlm eval-drivelm eval-nuscenes interactive demo test
 
 help:
 	@echo "RobeSafe BEV-VLM Management Commands:"
@@ -61,9 +61,6 @@ help:
 	@echo "  make attach              Attach to a running detached container"
 	@echo "  make eval-drivelm        Run DriveLM evaluation pipeline"
 	@echo "  make eval-nuscenes       Run NuScenes-QA evaluation pipeline"
-	@echo "  make train-dryrun        Test 2 training steps at 64 tokens (sanity check)"
-	@echo "  make train-nuscenes-64   Train BEV-VLM on NuScenes-QA scaled to 64 tokens (8x8)"
-	@echo "  make train-drivelm-64    Train BEV-VLM on DriveLM scaled to 64 tokens (8x8)"
 	@echo "  make test                Run pytest test suite"
 	@echo "  make train RUN=name ARGS='...'  scripts/train.py -> checkpoints/RUN (container bev_vlm_USER_RUN)"
 	@echo "  make eval  RUN=name [ARGS='...'] full NuScenes-QA val of checkpoints/RUN/best_model -> outputs/fullval/RUN.json"
@@ -101,17 +98,9 @@ eval-drivelm-64:
 eval-nuscenes:
 	$(call run_docker, "python scripts/evaluate_nuscenes_qa.py --checkpoint checkpoints/ablation_pos_embed/2d_polar_metric/nuscenes_qa/best_model --report-path outputs/nuscenes_qa_32tokens_fullval_report.json")
 
-eval-nuscenes-64:
-	$(call run_docker, "bash scripts/eval_64.sh")
 
-train-dryrun:
-	$(call run_docker, "python scripts/train_sota_nuscenes_boost.py --arch-type multiscale_peak --pos-embed-type 2d_polar_metric --spatial-shape 8 8 --num-tokens 64 --batch-size 4 --grad-accum 4 --dry-run")
 
-train-nuscenes-64:
-	$(call run_docker, "python scripts/train_sota_nuscenes_boost.py --arch-type multiscale_peak --pos-embed-type 2d_polar_metric --spatial-shape 8 8 --num-tokens 64 --batch-size 4 --grad-accum 4 --output-dir checkpoints/sota_nuscenes_64tokens --report-path outputs/sota_nuscenes_64tokens_report.json")
 
-train-drivelm-64:
-	$(call run_docker, "bash scripts/train_drivelm_64.sh")
 
 test:
 	$(call run_docker, "pytest tests/ -v")

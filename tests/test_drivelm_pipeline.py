@@ -6,15 +6,11 @@ a) BEVQADataset loads drivelm_val.json without len == 0.
 b) Sample outputs have non- -100 labels (full answer token supervision, no truncation).
 c) compute_nlg_metrics computes real BLEU-1..4, ROUGE-L, CIDEr, METEOR scores.
 d) DriveLMCategoryBalancedSampler adheres to target category ratios.
-e) scripts/train_sota_drivelm_v2.py --dry-run executes with exit code 0.
 """
 
 from collections import Counter
-import json
 import os
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import unittest
 
@@ -179,57 +175,6 @@ class TestDriveLMPipeline(unittest.TestCase):
         fallback_feat = ds._load_bev("non_existent_token_12345")
         self.assertIsNotNone(fallback_feat)
         self.assertEqual(fallback_feat.shape, torch.Size([128, 200, 200]))
-
-    def test_e_dry_run_training_script_exit_zero(self):
-        """e) Dry-run forward pass of scripts/train_sota_drivelm_v2.py --dry-run executes with exit code 0."""
-        if not self.has_dataset:
-            self.skipTest(f"Dataset path {VAL_JSON_PATH} not found.")
-
-        test_output_dir = REPO_ROOT / "checkpoints/test_pipeline_unit_dry_run"
-        test_report = REPO_ROOT / "outputs/test_pipeline_unit_dry_run.json"
-
-
-        if torch.cuda.is_available():
-            free_mem = None
-            try:
-                free_mem, _ = torch.cuda.mem_get_info()
-            except Exception:
-                pass
-            if free_mem is not None and free_mem < 5 * 1024 ** 3:
-                self.skipTest(f"Insufficient GPU VRAM to launch secondary 3B model ({free_mem / (1024**2):.0f} MB free < 5000 MB; GPU occupied).")
-
-        cmd = [
-            sys.executable,
-            str(REPO_ROOT / "scripts" / "train_sota_drivelm_v2.py"),
-            "--dry-run",
-            "--output-dir", str(test_output_dir),
-            "--report-path", str(test_report),
-        ]
-
-        try:
-            res = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=600,
-                cwd=str(REPO_ROOT),
-            )
-
-            self.assertEqual(
-                res.returncode, 0,
-                f"Dry run failed with exit code {res.returncode}.\nSTDOUT:\n{res.stdout[-1000:]}\nSTDERR:\n{res.stderr[-1000:]}"
-            )
-            self.assertTrue(test_report.exists(), "Report JSON should exist after dry-run.")
-            with open(test_report) as f:
-                report_data = json.load(f)
-            self.assertEqual(report_data["total_steps"], 2)
-            self.assertIn("best_cider", report_data)
-            self.assertIn("best_bleu_4", report_data)
-        finally:
-            if test_output_dir.exists():
-                shutil.rmtree(test_output_dir, ignore_errors=True)
-            if test_report.exists():
-                test_report.unlink(missing_ok=True)
 
 
 def run_tests():

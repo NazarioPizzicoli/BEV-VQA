@@ -48,11 +48,11 @@ python scripts/probe_bev_features.py --nuscenes-root ~/nuscenes [--checkpoint <d
 
 ### Docker / RobeSafe HPC
 
-- On the RobeSafe GPU server, the `Makefile` is the main entry point: `make build`, `make verify`, `make test`, `make train-dryrun`, `make train-{nuscenes,drivelm}-64`, `make eval-{drivelm,nuscenes}[-64]`, `make interactive[-64]`.
+- On the RobeSafe GPU server, the `Makefile` is the main entry point: `make build`, `make verify`, `make test`, `make train`, `make eval`, `make eval-dlm`, `make judge-dlm`, `make interactive[-64]`. `make eval-{drivelm,nuscenes}[-64]` still point at the legacy checkpoints.
 - Overridable variables: `GPU_ID`, `DATA_PATH` (default `/mnt/data/$USER`), `CONTAINER_SUFFIX`.
 - The container runs as the host UID/GID. The repo is mounted at `~/workspace` and the data at `~/data`.
-- The Dockerfile uses CUDA 12.9, Python 3.12 and torch cu128 (for Blackwell sm_120). The README still says CUDA 12.1 / PyTorch 2.4, which is out of date.
-- `docker-compose.yml` defines the `bev-vlm`, `interactive` and `eval-drivelm` services. There is **no** `test` service, even though the README and GUIA_INICIO mention one.
+- The Dockerfile uses CUDA 12.9, Python 3.12 and torch cu128 (for Blackwell sm_120).
+- `docker-compose.yml` defines the `bev-vlm`, `interactive` and `eval-drivelm` services. There is **no** `test` service, even though GUIA_INICIO mentions one.
 - The Dockerfile's `ENTRYPOINT` is `bash -l -c`. `docker-entrypoint.sh` is not wired in, so flag forwarding such as `docker compose run interactive --interactive` will not work as documented.
 
 ## Data paths
@@ -68,7 +68,7 @@ If they are unset, the defaults are hardcoded paths on the author's machine (`/m
 - Model selection uses `nuscenes_qa_train_sub.json` / `nuscenes_qa_heldout.json` (35 train scenes held out, `make_scene_split.py`); the val split is only for final numbers.
 - NuScenes-QA answers count **all** annotated objects, with no range or visibility limit. About 19% of objects lie outside the ±50 m BEV map, so part of the answers cannot be derived from it.
 
-Some shell scripts (`scripts/train_drivelm_64.sh`) hardcode container paths instead. `checkpoints/` is git-ignored and is often a symlink.
+`checkpoints/` is git-ignored and is often a symlink.
 
 ## Architecture
 
@@ -84,8 +84,8 @@ Some shell scripts (`scripts/train_drivelm_64.sh`) hardcode container paths inst
 - No DDP. With two GPUs, run two independent jobs.
 
 **Training stages (`BEVVLM.set_stage`).**
-- Stage 1 (`scripts/run_stage1_pretrain.py`) trains only the projector, on OmniDrive descriptions.
-- Stage 2 trains the projector plus the LoRA weights. The scripts are `train_sota_nuscenes_boost.py`, `train_sota_drivelm_v2.py`, `run_stage2_grounded_vqa.py` and the ablation runners. They warm-start from `--stage1-projector` (`checkpoints/sota/stage1/stage1_projector_best.pt`).
+- Stage 1 trains only the projector; stage 2 trains the projector plus the LoRA weights. `scripts/train.py` uses stage 2 from scratch (optional `--init-projector`).
+- The legacy stage-1/stage-2 scripts (`run_stage1_pretrain.py`, `train_sota_*.py`, the ablation runners) were removed; they are in git history before the cleanup commit.
 - The projector stays in fp32; the LLM runs in fp16.
 
 **Projector (`bev_vqa/models/projector.py`).**
@@ -131,4 +131,4 @@ JSON reports go to `outputs/` and are committed.
 - `probes/`: BEV feature probes.
 - `ablation_*`: legacy runs on 100–500 sampled questions. Most of them predate the bug fixes.
 
-`docs/RICOSTRUZIONE_RICERCA.md` audits the earlier results. `REPORT_COMPLETO_BENCHMARK_E_RISULTATI.md` and `result_new.md` contain claims the audit found unsupported; the density-head ablation they cite was hard-coded and has been removed.
+`docs/RICOSTRUZIONE_RICERCA.md` audits the earlier results. The legacy reports it cites (`REPORT_COMPLETO_BENCHMARK_E_RISULTATI.md`, `result_new.md`) contained unsupported claims and were removed; they are in git history.
