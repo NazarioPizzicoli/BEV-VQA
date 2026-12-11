@@ -176,7 +176,7 @@ LLM-judge su DriveLM, C2 [V-sub]:
 | C | 9–15 set | Interventi "boost", DriveLM v2, inference debugger |
 | D | 21 ott | Refactor in `bev_vqa/`; ablation C1 e C2; LLM-judge; cancellazione dei checkpoint |
 | E | 22 ott – 12 nov | Docker in locale |
-| F | 15 nov – 3 dic | HPC Blackwell, 64 token, density head, REPORT e `result_new.md` (un solo commit, `894527f`) |
+| F | 15 nov – 3 dic | server GPU Blackwell, 64 token, density head, REPORT e `result_new.md` (un solo commit, `894527f`) |
 
 ## Prossimi passi consigliati
 - Correggere `drivelm_nlg.py:170,175`, togliere o etichettare i report della density head, e rieseguire lo shuffle test con n ≥ 500.

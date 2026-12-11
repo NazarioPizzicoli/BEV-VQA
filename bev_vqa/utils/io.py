@@ -14,11 +14,11 @@ def get_default_paths() -> Dict[str, str]:
     """Returns default dataset, annotation, and feature paths from env or standard locations."""
     bev_dir = os.environ.get(
         "BEV_VQA_BEV_DIR",
-        "/media/nazario.pizzicoli/Datos/dataset/bev_features",
+        os.path.expanduser("~/data/dataset/bev_features"),
     )
     datasets_dir = os.environ.get(
         "BEV_VQA_DATASETS_DIR",
-        "/media/nazario.pizzicoli/Datos/vqa_datasets/unified",
+        os.path.expanduser("~/data/vqa_datasets/unified"),
     )
     return {
         "bev_dir": bev_dir,

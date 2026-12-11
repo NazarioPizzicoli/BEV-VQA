@@ -40,7 +40,7 @@
     "cot_mode": "none",
     "cot_max_objects": 20
   },
-  "eval_json": "/home/nazario.pizzicoli/data/vqa_datasets/unified/nuscenes_qa_official_val.json",
+  "eval_json": "~/data/vqa_datasets/unified/nuscenes_qa_official_val.json",
   "num_questions": 83337,
   "is_quick_subset": false,
   "seed": 42,

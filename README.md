@@ -58,7 +58,7 @@ python scripts/evaluate_drivelm.py --checkpoint checkpoints/DL_C/best_model --re
 python scripts/judge_drivelm.py --report-path outputs/drivelm/DL_C.json --judge-model Qwen/Qwen2.5-14B-Instruct
 ```
 
-On the RobeSafe HPC the same steps run in Docker through the `Makefile`: `make train GPU_ID=0 RUN=<run> ARGS="..."`, `make eval RUN=<run>`, `make eval-dlm RUN=<run>`, `make judge-dlm RUN=<run>`.
+On a GPU server the same steps run in Docker through the `Makefile`: `make train GPU_ID=0 RUN=<run> ARGS="..."`, `make eval RUN=<run>`, `make eval-dlm RUN=<run>`, `make judge-dlm RUN=<run>`.
 
 ## Current results (seed 42, Qwen2.5-3B, 8×8 grid, 1 epoch)
 

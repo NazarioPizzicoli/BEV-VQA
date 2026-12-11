@@ -1,13 +1,12 @@
 # ==============================================================================
-# Dockerfile for BEV-VLM on RobeSafe HPC (NVIDIA RTX PRO 5000 / Blackwell)
-# Fully aligned with RobeSafe Research Group GPU Server Guidelines
+# Dockerfile for BEV-VLM (CUDA 12.9, Blackwell sm_120 compatible)
 # ==============================================================================
 
 FROM nvidia/cuda:12.9.1-devel-ubuntu24.04 AS base
 
 # Environment variables
 ENV FORCE_CUDA="1" \
-    TZ=Europe/Madrid \
+    TZ=Etc/UTC \
     DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1
 
@@ -15,15 +14,15 @@ ENV FORCE_CUDA="1" \
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 # Obtain the UID and GID of the current user to prevent file permission mismatches
-ARG USER=nazario.pizzicoli
-ARG USER_ID=10009
-ARG USER_GID=10002
+ARG USER=user
+ARG USER_ID=1000
+ARG USER_GID=1000
 
 # Remove default 'ubuntu' user present in Ubuntu 24.04 base image
 RUN userdel -r ubuntu 2>/dev/null || true
 
 # Create group and user matching the host UID/GID
-RUN (groupadd -g $USER_GID robesafe 2>/dev/null || groupadd -g $USER_GID $USER 2>/dev/null || true) \
+RUN (groupadd -g $USER_GID $USER 2>/dev/null || true) \
     && (useradd --uid $USER_ID --gid $USER_GID -m -s /bin/bash $USER 2>/dev/null || useradd -m -s /bin/bash $USER) \
     && apt-get update && apt-get install -y sudo \
     && echo "$USER ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/$USER \

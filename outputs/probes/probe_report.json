@@ -1,5 +1,5 @@
 {
-  "bev_dir": "/media/nazario.pizzicoli/Datos1/dataset/bev_features",
+  "bev_dir": "~/dataset/bev_features",
   "num_train_samples": 1500,
   "num_val_samples": 750,
   "val_samples_in_train_scenes": 0,

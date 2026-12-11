@@ -50,12 +50,8 @@ def main():
 
     # Robust directory resolution (container & host)
     default_bev = "/data/dataset/bev_features"
-    if not Path(default_bev).exists() and Path("/media/nazario.pizzicoli/Datos/dataset/bev_features").exists():
-        default_bev = "/media/nazario.pizzicoli/Datos/dataset/bev_features"
 
     default_datasets = "/data/vqa_datasets/unified"
-    if not Path(default_datasets).exists() and Path("/media/nazario.pizzicoli/Datos/vqa_datasets/unified").exists():
-        default_datasets = "/media/nazario.pizzicoli/Datos/vqa_datasets/unified"
 
     bev_dir = Path(os.environ.get("BEV_VQA_BEV_DIR", default_bev))
     datasets_dir = Path(os.environ.get("BEV_VQA_DATASETS_DIR", default_datasets))

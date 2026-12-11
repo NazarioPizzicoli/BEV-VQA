@@ -1,6 +1,5 @@
 # ==============================================================================
-# Makefile for BEV-VLM on RobeSafe GPU Server (RTX PRO 5000 Blackwell)
-# Based on the official RobeSafe Research Group GPU Server Usage Guide
+# Makefile for BEV-VLM in Docker on a multi-GPU server
 # ==============================================================================
 
 USER_NAME      := $(shell whoami)
@@ -11,21 +10,21 @@ HF_TOKEN       := $(shell echo $$HF_TOKEN)
 UID            := $(shell id -u)
 GID            := $(shell id -g)
 DATA_PATH      ?= /mnt/data/$(USER_NAME)
-# Checkpoints live on the fast internal disk too (not in /home); sync them to the NFS when done.
+# Checkpoints live on the data disk too (not in /home).
 CKPT_PATH      ?= /mnt/data/$(USER_NAME)/checkpoints
-# HuggingFace models (Qwen 3B ~6 GB, 7B ~15 GB): /mnt/data, not / (guideline: no large data on / or /home).
+# HuggingFace models (Qwen 3B ~6 GB, 7B ~15 GB): on the data disk, not on / or /home.
 HF_CACHE       ?= /mnt/data/$(USER_NAME)/hf_cache
 GPU_ID         ?= 0
 
 CONTAINER_SUFFIX ?=
 CONTAINER_NAME   ?= $(IMAGE_NAME)_$(USER_NAME)$(CONTAINER_SUFFIX)
 
-# Docker run definition adhering strictly to RobeSafe guidelines:
+# Docker run definition:
 # - runtime=nvidia
 # - gpus device=$(GPU_ID)
 # - ipc host (for PyTorch DataLoader multi-worker memory sharing)
 # - net host (host networking)
-# - NCCL_P2P_DISABLE=1 (mandatory for multi-GPU training on RobeSafe Proxmox)
+# - NCCL_P2P_DISABLE=1 (needed on some virtualised multi-GPU hosts)
 # - User UID/GID mapped execution (prevents root-owned files on host)
 define run_docker
 	docker run -it --rm \
@@ -52,7 +51,7 @@ endef
 .PHONY: help build run attach verify train eval eval-dlm judge-dlm eval-drivelm eval-nuscenes interactive demo test
 
 help:
-	@echo "RobeSafe BEV-VLM Management Commands:"
+	@echo "BEV-VLM Management Commands:"
 	@echo "  make build               Build Docker image with UID/GID matching"
 	@echo "  make verify [GPU_ID=0]   Run hardware and PyTorch forward pass verification"
 	@echo "  make interactive         Launch full interactive REPL demo with banner"

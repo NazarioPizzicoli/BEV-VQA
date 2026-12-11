@@ -36,7 +36,7 @@
     "bev_token": "<|bev|>",
     "llm_dtype": "float16"
   },
-  "eval_json": "/media/nazario.pizzicoli/Datos1/vqa_datasets/unified/nuscenes_qa_official_val.json",
+  "eval_json": "~/vqa_datasets/unified/nuscenes_qa_official_val.json",
   "num_questions": 83337,
   "is_quick_subset": false,
   "seed": 42,

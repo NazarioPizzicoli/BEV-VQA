@@ -26,8 +26,10 @@ from bev_vqa.training.metrics import compute_nlg_metrics
 
 
 
-VAL_JSON_PATH = "/media/nazario.pizzicoli/Datos/vqa_datasets/unified/drivelm_val.json"
-BEV_DIR_PATH = "/media/nazario.pizzicoli/Datos/dataset/bev_features"
+from bev_vqa.utils.io import get_default_paths
+
+VAL_JSON_PATH = get_default_paths()["drivelm_val"]
+BEV_DIR_PATH = get_default_paths()["bev_dir"]
 LLM_PATH = "Qwen/Qwen2.5-3B-Instruct"
 
 

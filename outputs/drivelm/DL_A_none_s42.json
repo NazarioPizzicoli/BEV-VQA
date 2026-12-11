@@ -41,7 +41,7 @@
     "cot_max_objects": 20,
     "task": "drivelm"
   },
-  "eval_json": "/home/nazario.pizzicoli/data/vqa_datasets/unified/drivelm_ego_val.json",
+  "eval_json": "~/data/vqa_datasets/unified/drivelm_ego_val.json",
   "num_questions": 36801,
   "is_quick_subset": false,
   "seed": 42,

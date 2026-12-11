@@ -73,3 +73,12 @@ outputs/inference/*.png
 outputs/**/*.predictions.jsonl
 outputs/**/*.judge.jsonl
 outputs/**/*.log
+
+# Local, machine-specific notes (not published)
+CLAUDE.md
+GUIA_INICIO.md
+docs/riunione_settimanale.md
+docs/weekly_meeting_EN.md
+gemini/
+paper/
+outputs/dlm_runs_summary.txt

@@ -86,7 +86,7 @@ DRIVELM_SYSTEM_PROMPT = (
 
 DEFAULT_CHECKPOINT = "checkpoints/ablation_pos_embed/2d_polar_metric/drivelm/best_model"
 DEFAULT_CAM_MAP_PATH = os.environ.get(
-    "NUSCENES_CAM_MAP", "/home/nazario.pizzicoli/nuscenes/.cache_cam_map_v1.0-trainval.json"
+    "NUSCENES_CAM_MAP", os.path.expanduser("~/nuscenes/.cache_cam_map_v1.0-trainval.json")
 )
 # Robust paths across host and Docker container
 _BEV_BASE = os.environ.get("BEV_VQA_BEV_DIR", os.environ.get("BEV_FEATURES_DIR", "/data/dataset/bev_features"))
@@ -94,15 +94,11 @@ _DATASETS_BASE = os.environ.get("BEV_VQA_DATASETS_DIR", "/data/vqa_datasets/unif
 
 DEFAULT_DRIVELM_JSON = os.environ.get(
     "DRIVELM_VAL_JSON",
-    os.path.join(_DATASETS_BASE, "drivelm_val.json")
-    if os.path.exists(os.path.join(_DATASETS_BASE, "drivelm_val.json"))
-    else "/media/nazario.pizzicoli/Datos/vqa_datasets/unified/drivelm_val.json",
+    os.path.join(_DATASETS_BASE, "drivelm_val.json"),
 )
 DEFAULT_NUSCENES_QA_JSON = os.environ.get(
     "NUSCENES_QA_VAL_JSON",
-    os.path.join(_DATASETS_BASE, "nuscenes_qa_val.json")
-    if os.path.exists(os.path.join(_DATASETS_BASE, "nuscenes_qa_val.json"))
-    else "/media/nazario.pizzicoli/Datos/vqa_datasets/unified/nuscenes_qa_val.json",
+    os.path.join(_DATASETS_BASE, "nuscenes_qa_val.json"),
 )
 DEFAULT_BEV_DIRS = [
     d for d in [
@@ -114,10 +110,6 @@ DEFAULT_BEV_DIRS = [
         "/data/dataset/bev_features/train",
         "/data/dataset_veh/bev_features_veh/val",
         "/data/dataset_veh/bev_features_veh/train",
-        "/media/nazario.pizzicoli/Datos/dataset_veh/bev_features_veh/val",
-        "/media/nazario.pizzicoli/Datos/dataset_veh/bev_features_veh/train",
-        "/media/nazario.pizzicoli/Datos/dataset/bev_features/val",
-        "/media/nazario.pizzicoli/Datos/dataset/bev_features/train",
     ] if d is not None and os.path.exists(d)
 ]
 
